@@ -1,0 +1,39 @@
+body{
+    background-color: #d5ebf8;
+    font-family: 'Poppins', sans-serif;
+    text-align: center;
+    color: #333;
+}
+
+.booking-form {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 6px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    max-width: 600px;
+    margin: 20px auto;
+}
+
+.form-section {
+    margin-bottom: 10px;
+    border-radius: 7px;
+}
+
+.form-grid {  
+    background-color: #f9f9f9;
+    border: 1px solid #ccc;
+    padding-bottom: 10px;
+    align-items: center;
+    border-radius: 7px;
+}
+
+.form-actions {
+    margin-top: 20px;
+    button{
+        height: 40px;
+        width: 150px;
+    }
+    span.spacer {
+        width: 20px;
+    }
+}

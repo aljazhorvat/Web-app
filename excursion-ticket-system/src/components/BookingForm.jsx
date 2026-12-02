@@ -37,25 +37,10 @@ function BookingForm() {
                     <input
                         type="number"
                         id="deposit"
-                        placeholder="0.00"
                         min="0"
                         step="0.01"
-                        required
-                    />
-                    <span>€</span>
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="unpaid-amount">
-                        Unpaid amount : 
-                    </label>
-                    <input
-                        type="number"
-                        id="unpaid-amount"
-                        placeholder="0.00"
-                        min="0"
-                        step="0.01"
-                        required
+                        defaultValue="0"
+                        
                     />
                     <span>€</span>
                 </div>
@@ -139,7 +124,6 @@ function BookingForm() {
                     <input
                     type="date"
                     id="date"
-                    required
                     />
                 </div>
 
@@ -150,7 +134,6 @@ function BookingForm() {
                     <input
                     type="time"
                     id="time"
-                    required
                     />
                 </div>
 
@@ -177,7 +160,6 @@ function BookingForm() {
                     id="location"
                     placeholder="Enter location"
                     rows="2"
-                    required
                     />
                 </div>
             </div>
@@ -203,6 +185,8 @@ function BookingForm() {
             Clear form
             </button>
 
+            <span className="spacer"></span>
+            
             <button type="button" className="primary-button">
             Generate ticket
             </button>
