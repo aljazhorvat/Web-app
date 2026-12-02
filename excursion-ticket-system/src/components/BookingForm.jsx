@@ -4,66 +4,67 @@ function BookingForm() {
     <form className="booking-form">
 
         <div className="form-section">
-            <h2>Customer information</h2>
-
-            <div className="form-grid">
-                <div className="form-group">
-                    <label htmlFor="customerName">
-                        Customer name *
-                    </label>
-                    <input
-                    type="text"
-                    id="customerName"
-                    placeholder="Enter customer name"
-                    required
-                    />
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="phone">
-                    Phone number *
-                    </label>
-                    <input
-                    type="tel"
-                    id="phone"
-                    placeholder="+34 600 000 000"
-                    required
-                    />
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="email">
-                    Email address
-                    </label>
-                    <input
-                    type="email"
-                    id="email"
-                    placeholder="customer@email.com"
-                    />
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="participants">
-                    Number of participants *
-                    </label>
-                    <input
-                    type="number"
-                    id="participants"
-                    min="1"
-                    defaultValue="1"
-                    required
-                    />
-                </div>
-            </div>
-        </div>
-
-        <div className="form-section">
             <h2>Excursion details</h2>
 
             <div className="form-grid">
+                <p>Payment status : </p>
+                <div className="form-group">
+                    <label htmlFor="total-price">
+                        Total price : 
+                    </label>
+                    <input
+                        type="number"
+                        id="total-price"
+                        placeholder="0.00"
+                        min="0"
+                        step="0.01"
+                        required
+                    />
+                    <label htmlFor="total-price" className="currency">
+                    €
+                    </label>
+                </div>    
+
+                <div className="form-group">
+                    <label htmlFor="deposit">
+                        Deposit : 
+                    </label>
+                    <input
+                        type="number"
+                        id="deposit"
+                        placeholder="0.00"
+                        min="0"
+                        step="0.01"
+                        required
+                    />
+                    <label htmlFor="deposit" className="currency">
+                    €
+                    </label>
+                </div>
+
+                <div className="form-group">
+                    <label htmlFor="unpaid-amount">
+                        Unpaid amount : 
+                    </label>
+                    <input
+                        type="number"
+                        id="unpaid-amount"
+                        placeholder="0.00"
+                        min="0"
+                        step="0.01"
+                        required
+                    />
+                    <label htmlFor="unpaid-amount" className="currency">
+                    €
+                    </label>
+                </div>
+            </div>
+
+            <div className="form-grid">
+                <p>Activity : </p>
                 <div className="form-group">
                     <label htmlFor="excursion">
-                    Experience *
+                    Experience :
                     </label>
                     <select id="excursion" defaultValue="" required>
                     <option value="" disabled>
@@ -83,7 +84,7 @@ function BookingForm() {
 
                 <div className="form-group">
                     <label htmlFor="date">
-                    Excursion date *
+                    Excursion date :
                     </label>
                     <input
                     type="date"
@@ -94,7 +95,7 @@ function BookingForm() {
 
                 <div className="form-group">
                     <label htmlFor="time">
-                    Departure time *
+                    Departure time :
                     </label>
                     <input
                     type="time"
@@ -103,16 +104,28 @@ function BookingForm() {
                     />
                 </div>
 
+
                 <div className="form-group">
-                    <label htmlFor="price">
-                    Total price (€) *
+                    <label htmlFor="participants">
+                    Number of people : 
                     </label>
                     <input
                     type="number"
-                    id="price"
-                    placeholder="0.00"
-                    min="0"
-                    step="0.01"
+                    id="participants"
+                    min="1"
+                    defaultValue="1"
+                    required
+                    />
+                </div>
+
+                <div className="form-group">
+                    <label htmlFor="location">
+                    Location:
+                    </label>
+                    <input
+                    type="text"
+                    id="location"
+                    placeholder="Enter location"
                     required
                     />
                 </div>
@@ -123,14 +136,14 @@ function BookingForm() {
             <h2>Additional information</h2>
 
             <div className="form-group">
-            <label htmlFor="notes">
-                Booking notes
-            </label>
-            <textarea
-                id="notes"
-                placeholder="Any additional information..."
-                rows="4"
-            />
+                <label htmlFor="notes">
+                    Booking notes :
+                </label>
+                <textarea
+                    id="notes"
+                    placeholder=" Important information"
+                    rows="4"
+                />
             </div>
         </div>
 
