@@ -1,4 +1,4 @@
-
+import './App.css'
 import BookingForm from "./components/BookingForm";
 import "./styles.css";
 
@@ -8,7 +8,7 @@ function App() {
 
       <header className="app-header">
         <div>
-          <h1>Excursion Manager</h1>
+          <h2>Excursion Manager</h2>
           <p>Booking and ticket management</p>
         </div>
       </header>
@@ -16,11 +16,7 @@ function App() {
       <main className="main-content">
 
         <div className="page-heading">
-          <h2>New booking</h2>
-          <p>
-            Enter customer and excursion information
-            to create a ticket.
-          </p>
+          <h2><br></br>New booking</h2>
         </div>
 
         <BookingForm />
