@@ -6,13 +6,14 @@ function BookingForm() {
             <div className="form-section">
                 <h4>Payment</h4>
                 <div className="form-grid">
-                        <span>Payment status : </span><label htmlFor="payment-status">
+                        <div className="payment-status">
+                            <span>Payment status : </span>
                             <select id="payment-status" defaultValue="unpaid" required>
                                 <option value="paid">Paid</option>
                                 <option value="partially-paid">Partially paid</option>
                                 <option value="unpaid">Unpaid</option>
                             </select>
-                        </label>
+                        </div>
                         <div className="form-group">
                             <label htmlFor="total-price">
                                 Total price : 
@@ -20,9 +21,8 @@ function BookingForm() {
                             <input
                                 type="number"
                                 id="total-price"
-                                placeholder="0.00"
+                                placeholder="0"
                                 min="0"
-                                step="0.01"
                                 required
                             />
                             <span>€</span>
@@ -36,7 +36,6 @@ function BookingForm() {
                                 type="number"
                                 id="deposit"
                                 min="0"
-                                step="0.01"
                                 defaultValue="0"
                                 
                             />
@@ -168,8 +167,6 @@ function BookingForm() {
 
         <div className="form-section">
             <h3>Additional information</h3>
-
-            <div className="form-group">
                 <label htmlFor="notes">
                     Booking notes :
                 </label>
@@ -178,7 +175,6 @@ function BookingForm() {
                     placeholder=" Important information"
                     rows="3"
                 />
-            </div>
         </div>
 
         <div className="form-actions">

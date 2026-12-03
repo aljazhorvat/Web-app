@@ -1,8 +1,162 @@
-.form-grid {
-    background-color: #f9f9f9;
-    border: 1px solid #ccc;
-    padding-bottom: 10px;
-    align-items: center;
-    display: grid;   
-    border-radius: 7px;
-}
+/* =================================
+ 1. GENERAL STYLING
+================================= */
+
+        .size-box {
+            box-sizing: border-box;
+            max-width:1000px;
+            height:150px;
+            background-color:lightblue;
+            border: 2px solid black;
+            border-radius: 20px;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #eef2f7;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1, h2 {
+            text-align: center;
+        }
+
+        .section {
+            background-color: white;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 1000px;
+            border-radius: 10px;
+        }
+
+/* =================================
+2. WIDTH AND HEIGHT
+================================= */
+
+        .size-box {
+            background-color: lightblue;
+            
+        }
+
+/* =================================
+   3. MARGIN AND PADDING
+================================= */
+
+        .spacing-box {
+            padding: 20px;
+            margin:30px;
+            border: 2px green;
+            background-color: yellow;        }
+
+/* =================================
+   4. DISPLAY
+================================= */
+
+        .display-container {
+            display: block;
+        }
+
+        .display-item {
+            background-color: lightgreen;
+            border: 2px solid green;
+            padding: 15px;
+            display: block;
+        }
+
+/* =================================
+   5. FLEXBOX
+================================= */
+
+        .flex-container {
+            background-color: #ddd;
+            padding: 15px;
+            display: inline-block;
+            align-items: center;
+        }
+
+        .flex-item {
+            background-color: steelblue;
+            color: white;
+            padding: 20px;
+            max-width: 100%;
+            align-items: center;
+        }
+
+/* =================================
+   6. CSS GRID
+================================= */
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            /* YOUR CSS HERE */
+        }
+
+        .grid-item {
+            background-color: #d6c5f5;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid purple;
+        }
+
+/* =================================
+   7. TEXT AND COLORS
+================================= */
+
+        .text-example {
+            /* YOUR CSS HERE */
+        }
+
+/* =================================
+   8. BORDERS AND HOVER
+================================= */
+
+        .hover-button {
+            padding: 12px 25px;
+            border: none;
+            cursor: pointer;
+
+            /* YOUR CSS HERE */
+        }
+
+/* =================================
+   9. POSITION
+================================= */
+
+        .position-container {
+            height: 150px;
+            background-color: #ddd;
+            position: relative;
+        }
+
+        .position-box {
+            background-color: orange;
+            padding: 15px;
+
+            /* YOUR CSS HERE */
+        }
+
+/* =================================
+   10. OVERFLOW
+================================= */
+
+        .overflow-box {
+            background-color: #eee;
+            width: 250px;
+            height: 80px;
+
+            /* YOUR CSS HERE */
+        }
+
+/* =================================
+   11. RESPONSIVE DESIGN
+================================= */
+
+        @media (max-width: 600px) {
+
+            /* YOUR CSS HERE */
+
+        }

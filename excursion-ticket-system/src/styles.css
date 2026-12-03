@@ -27,8 +27,8 @@ body{
     align-items: left;
     border-radius: 7px;
     display:grid;
-    grid-template-columns: 2, 1fr;
-    gap: 10px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
 }
 
 .form-actions {
@@ -45,14 +45,12 @@ body{
     border-radius: 10px;
 }
 
-table {
-    width: 100%;
-    margin-top: 10px;
-    align-items: center;
-    th{
-        align-items: center;
-        padding: 8px;
-    }
+.form-group{
+    background-color: #fff;
+    display: inline;
+    border: 1px solid grey;
+    border-radius: 20px;
+    margin: 5px;
 }
 
 .form-group input:focus {
@@ -71,3 +69,25 @@ meta{
     height: device-height;
 }
 
+input{
+    border:  none;
+    outline: none;
+    padding: 10px;
+    font-size: large;
+    align-items: center;
+}
+
+select{
+    border:none;
+    font-size: large;
+    padding-top: 5px;
+}
+
+.payment-status{
+    background-color: #fff;
+    display: inline;
+    border: 1px solid grey;
+    border-radius: 20px;
+    margin: 5px;
+    padding-top: 5px;
+}
