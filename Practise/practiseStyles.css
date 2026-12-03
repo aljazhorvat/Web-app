@@ -1,0 +1,8 @@
+.form-grid {
+    background-color: #f9f9f9;
+    border: 1px solid #ccc;
+    padding-bottom: 10px;
+    align-items: center;
+    display: grid;   
+    border-radius: 7px;
+}

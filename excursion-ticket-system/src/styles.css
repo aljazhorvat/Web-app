@@ -66,4 +66,8 @@ table {
     }
 }
 
+meta{
+    width: device-width;
+    height: device-height;
+}
 
