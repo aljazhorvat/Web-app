@@ -8,32 +8,62 @@ body{
 .booking-form {
     background-color: #fff;
     padding: 20px;
-    border-radius: 6px;
+    border-radius: 20px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    max-width: 600px;
+    max-width: 95%;
     margin: 20px auto;
 }
 
 .form-section {
     margin-bottom: 10px;
-    border-radius: 7px;
+    border-radius: 20px;
+    background-color: #f9f9f9;
+    border: 1px solid #c1c1c1;
+    padding-bottom: 10px;
 }
 
 .form-grid {  
-    background-color: #f9f9f9;
-    border: 1px solid #ccc;
-    padding-bottom: 10px;
-    align-items: center;
+    
+    align-items: left;
     border-radius: 7px;
+    display:grid;
+    grid-template-columns: 2, 1fr;
+    gap: 10px;
 }
 
 .form-actions {
     margin-top: 20px;
-    button{
-        height: 40px;
-        width: 150px;
-    }
+    
     span.spacer {
         width: 20px;
     }
 }
+
+.form-actions button {
+    height: 40px;
+    width: 150px;
+    border-radius: 10px;
+}
+
+table {
+    width: 100%;
+    margin-top: 10px;
+    align-items: center;
+    th{
+        align-items: center;
+        padding: 8px;
+    }
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #3498db;
+}
+
+@media (max-width: 600px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
