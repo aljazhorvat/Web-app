@@ -24,7 +24,7 @@ body{
 
 .form-grid {  
     
-    align-items: left;
+    align-items: start;
     border-radius: 7px;
     display:grid;
     grid-template-columns: repeat(2, 1fr);
