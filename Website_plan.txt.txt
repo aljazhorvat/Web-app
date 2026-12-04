@@ -1,0 +1,1842 @@
+# EXCURSION TICKET GENERATOR
+## Project Specification, Technical Documentation and Development Roadmap
+
+**Project type:** Frontend web application  
+**Primary users:** Excursion business employees and business owner  
+**Development target:** Two weeks (10 working days)  
+**Primary output:** Two-page PDF ticket  
+**Proposed technology:** React, Vite, JavaScript, CSS, pdf-lib and LocalStorage
+
+---
+
+# 1. Executive Summary
+
+The Excursion Ticket Generator is a small web application designed to simplify the process of creating and managing customer tickets for an excursion business.
+
+The business currently handles most bookings through WhatsApp and uses an Excel spreadsheet to record customer information, excursion details, prices and other booking information.
+
+This process creates several difficulties:
+
+- Entering customer information manually is time-consuming.
+- Excel is inconvenient to use on mobile devices.
+- Changes to excursion dates and availability require manual spreadsheet updates.
+- Creating or modifying customer tickets takes unnecessary time.
+- The existing process does not provide a convenient way to retrieve and modify previously created tickets.
+
+The proposed application replaces the manual ticket-creation process with a mobile-friendly form.
+
+An employee enters the required information, selects an excursion, and generates a PDF ticket. Previously created bookings can be saved locally and reopened when changes are necessary.
+
+The generated PDF consists of two pages:
+
+- **Page 1:** Customer-specific ticket containing booking, customer, payment and excursion information.
+- **Page 2:** Standard terms and conditions, identical for every customer.
+
+An additional requirement from the business owner is the ability to associate images with excursions. For example, selecting Whale Watching should automatically include the corresponding whale-watching photograph in the generated PDF.
+
+The initial version will be a frontend-only application. It will not require a database, authentication system or backend server.
+
+The project is intentionally limited to the functionality needed by a small excursion business.
+
+# 2. Business Requirements
+
+## 2.1 Business background
+
+The application is intended for a small excursion business that primarily receives and manages reservations through WhatsApp.
+
+Examples of activities include:
+
+- Whale watching
+- Dolphin watching
+- Boat excursions
+- Other organised tourist activities
+
+The existing workflow involves receiving customer information, manually recording the information in Excel, and preparing the corresponding ticket.
+
+The business needs a more convenient way to perform these operations, particularly when working from a phone.
+
+## 2.2 Main business problems
+
+### Problem 1: Difficult mobile workflow
+
+Excel spreadsheets are not particularly convenient for employees who need to enter booking information from a mobile device.
+
+The new application must therefore prioritise mobile usability.
+
+### Problem 2: Manual ticket creation
+
+Customer information and excursion details currently need to be entered and organised manually.
+
+The application should automate the process of transferring form information into a correctly formatted PDF.
+
+### Problem 3: Uncertain availability
+
+Excursion availability can change because of weather conditions, operational circumstances or other unexpected events.
+
+For example:
+
+A customer books a whale-watching excursion for 10 December. The excursion later needs to be moved because of weather conditions.
+
+The employee should be able to retrieve the original booking, change its date or other details, and generate an updated ticket without entering all the information again.
+
+### Problem 4: Repeated information
+
+Every customer receives the same general ticket structure and terms and conditions.
+
+Only the customer-specific information should need to change.
+
+A reusable PDF template avoids recreating the document for every booking.
+
+### Problem 5: Excursion photographs
+
+The business owner wants the application to include an appropriate photograph for each excursion.
+
+For example:
+
+- Whale Watching → Whale-watching photograph
+- Dolphin Tour → Dolphin photograph
+- Sunset Cruise → Sunset/boat photograph
+
+When an employee selects an excursion, the appropriate image should automatically be included in the PDF.
+
+The images may already exist in the project's GitHub repository. Their exact locations and filenames must be investigated before implementation.
+
+## 2.3 What the business owner expects
+
+The following table separates requirements communicated by the business from implementation decisions proposed for the project.
+
+| Requirement | Expected behaviour |
+|---|---|
+| Easy data entry | Employees use a straightforward form instead of Excel |
+| Mobile-friendly | Application works comfortably on phones |
+| PDF export | Generate a professional customer ticket |
+| Two-page document | Customer ticket followed by standard terms and conditions |
+| Customer information | Store and display relevant customer details |
+| Excursion information | Select the activity and enter its details |
+| Payment information | Display total, deposit and remaining amount |
+| Changing bookings | Retrieve and modify previously entered bookings |
+| Availability changes | Support rescheduling and uncertain bookings |
+| Excursion photographs | Automatically associate an image with the selected experience |
+| Previous versions | Retain useful earlier booking information so changes can be handled |
+
+The image-selection requirement is especially important because it adds functionality beyond a basic form-to-PDF generator.
+
+## 2.4 Project objectives
+
+The finished application should:
+
+1. Reduce the time needed to create customer tickets.
+2. Make booking entry easier on mobile devices.
+3. Reduce repetitive manual work.
+4. Make it easier to modify existing bookings.
+5. Produce consistent PDF documents.
+6. Automatically include the correct excursion image.
+7. Provide a simple interface that requires minimal technical knowledge.
+
+# 3. Project Scope
+
+A clearly defined scope is important because the application must be completed within approximately two weeks.
+
+## 3.1 Features included in the MVP
+
+The Minimum Viable Product (MVP) should contain:
+
+- A booking form.
+- Customer information fields.
+- Excursion selection.
+- Date and time selection.
+- Participant information.
+- Price and payment information.
+- Booking notes.
+- Booking status.
+- Automatic payment calculations.
+- Excursion-specific images.
+- PDF generation.
+- A two-page PDF template.
+- Local booking storage.
+- A list of recent bookings.
+- Booking editing and rescheduling.
+- PDF regeneration.
+- Basic error handling and validation.
+
+## 3.2 Features excluded from the initial version
+
+The following features should not be implemented during the two-week development period:
+
+- User registration and login.
+- Complex user permissions.
+- A cloud database.
+- Online payment processing.
+- Automatic WhatsApp messaging.
+- WhatsApp Business API integration.
+- Calendar synchronisation.
+- Complex availability or capacity management.
+- Advanced analytics.
+- Multi-user real-time synchronisation.
+
+These features would significantly increase development time.
+
+They can be considered for future versions if the business requires them.
+
+## 3.3 Important limitation
+
+The initial application will use browser LocalStorage.
+
+This means bookings are stored on the particular browser and device used to create them.
+
+For example, if an employee creates a booking on their phone, another employee opening the application on a different phone will not automatically see that booking.
+
+LocalStorage is suitable for the initial prototype, but it is not a shared booking database.
+
+If the business eventually needs multiple employees to access and modify the same bookings, a backend and central database will be necessary.
+
+# 4. Functional Requirements
+
+Functional requirements describe what the application must actually do.
+
+## 4.1 Booking form
+
+The booking form is the main interface of the application.
+
+It should be divided into logical sections.
+
+### A. Customer information
+
+| Field | Input type | Description |
+|---|---|---|
+| Customer name | Text | Customer's first name |
+| Customer surname | Text | Customer's surname |
+| Email | Email | Customer's email address |
+| Phone number | Telephone/text | Customer's contact number |
+
+### B. Booking information
+
+| Field | Input type | Description |
+|---|---|---|
+| Ticket number | Text/generated | Unique booking identifier |
+| Experience | Dropdown | Selected excursion |
+| Date | Date | Excursion date |
+| Time | Time | Departure time |
+| Direction | Dropdown/text | Relevant direction or route |
+| Number of people | Number | Number of participants |
+| Notes | Textarea | Additional booking information |
+| Status | Dropdown | Current booking status |
+
+### C. Payment information
+
+The supplied ticket template includes payment information.
+
+| Field | Input type | Description |
+|---|---|---|
+| Total | Number | Total booking price |
+| Deposit | Number | Amount already paid |
+| Remaining amount | Calculated | Amount still owed |
+| Payment status | Select/derived | Payment condition |
+
+The remaining amount should be calculated automatically.
+
+**Formula:**
+
+Remaining amount = Total price - Deposit
+
+For example:
+
+- Total: €120
+- Deposit: €40
+- Remaining: €80
+
+The employee should not need to calculate this manually.
+
+### D. Booking status
+
+Suggested booking statuses:
+
+- Pending
+- Confirmed
+- Rescheduled
+- Cancelled
+
+These statuses help employees distinguish between confirmed bookings and bookings that may need further attention.
+
+A pending booking should not automatically be treated as confirmed.
+
+The application should display the status clearly in the booking management interface.
+
+## 4.2 Excursion selection and images
+
+This feature is an additional requirement communicated by the business owner.
+
+The application should maintain a collection of available excursions.
+
+Each excursion should contain:
+
+- A unique identifier.
+- An excursion name.
+- A corresponding image.
+- Optionally, a description.
+- Optionally, information about included services.
+
+Example:
+
+| Experience | Image |
+|---|---|
+| Whale Watching | Whale photograph |
+| Dolphin Tour | Dolphin photograph |
+| Sunset Cruise | Sunset photograph |
+
+When an employee selects an excursion, the application should retrieve the associated image.
+
+The selected image should then be included in the generated PDF.
+
+### Suggested implementation
+
+Create a central excursion configuration file rather than writing image paths directly inside the form component.
+
+Example:
+
+```javascript
+export const excursions = [
+  {
+    id: "whale-watching",
+    name: "Whale Watching",
+    image: "/images/whale-watching.jpg",
+  },
+  {
+    id: "dolphin-tour",
+    name: "Dolphin Tour",
+    image: "/images/dolphin-tour.jpg",
+  },
+  {
+    id: "sunset-cruise",
+    name: "Sunset Cruise",
+    image: "/images/sunset-cruise.jpg",
+  },
+];
+```
+
+The paths and filenames above are examples. They must be adjusted to match the actual repository.
+
+This structure makes it easier to add new excursions without rewriting the booking form.
+
+## 4.3 PDF generation
+
+The application must generate a PDF containing the information entered into the booking form.
+
+The PDF should preserve the design supplied by the business owner.
+
+### Page 1: Customer ticket
+
+The first page contains dynamic information.
+
+The supplied template and previous form work identify the following fields:
+
+- Ticket number.
+- Total price.
+- Deposit.
+- Remaining amount.
+- Customer name.
+- Customer surname.
+- Email.
+- Phone number.
+- Activity name.
+- Activity date.
+- Activity time.
+- Direction.
+- Number of participants.
+- Additional notes.
+- Selected excursion photograph.
+
+Not every field necessarily needs to be printed if the supplied template does not contain a corresponding location. The actual PDF template is the authority for the final layout.
+
+### Page 2: Terms and conditions
+
+The second page contains the business's standard terms and conditions.
+
+It should remain identical for every customer.
+
+There is no need to recreate this page for every booking.
+
+The original PDF template should contain both pages.
+
+The application will modify the first page while preserving the second page.
+
+## 4.4 Booking management
+
+The application should provide a way to retrieve previously created bookings.
+
+Employees should be able to:
+
+1. Open the booking list.
+2. Find a customer or ticket.
+3. Select the booking.
+4. Load its information into the form.
+5. Modify the required information.
+6. Save the changes.
+7. Generate an updated PDF.
+
+For example, a customer may need to move from one excursion date to another.
+
+The employee should only need to modify the date rather than re-enter the customer's entire booking.
+
+## 4.5 Previous booking versions
+
+The original requirement mentions saving a few older variants so previously created tickets can be changed.
+
+There are two possible interpretations:
+
+- Keep the latest version of each booking so it can be edited.
+- Keep a history of earlier booking versions as well as the latest version.
+
+The recommended implementation is to retain the latest booking and, if time permits, store a small history of previous versions.
+
+This prevents an updated booking from completely erasing the original information.
+
+For the first version, this can be implemented with LocalStorage without introducing a database.
+
+# 5. User Interface and Application Structure
+
+The application should remain simple.
+
+The business does not need a complicated dashboard.
+
+The recommended structure contains three main sections.
+
+## 5.1 New Booking
+
+This is the main screen.
+
+It contains the form where employees enter customer and excursion information.
+
+The form should:
+
+- Be easy to use on a phone.
+- Have clearly labelled inputs.
+- Group related information together.
+- Use dropdowns where appropriate.
+- Display validation errors.
+- Make the PDF generation action easy to find.
+
+## 5.2 Bookings
+
+This screen displays previously saved bookings.
+
+It should provide:
+
+- Customer name.
+- Ticket number.
+- Excursion.
+- Date.
+- Booking status.
+- Edit action.
+- Delete action.
+
+A search function would be useful if time permits.
+
+## 5.3 Settings
+
+A basic settings section can contain:
+
+- Business information.
+- PDF template configuration.
+- Backup and restore options.
+
+This section is less important than the booking form and PDF generation.
+
+It should only be implemented after the core functionality is complete.
+
+# 6. Technical Architecture
+
+## 6.1 Recommended technology stack
+
+| Technology | Purpose |
+|---|---|
+| HTML | Application structure |
+| CSS | Styling and responsive layout |
+| JavaScript | Application logic |
+| React | UI components and state |
+| Vite | Development server and build tool |
+| pdf-lib | PDF loading, editing and exporting |
+| LocalStorage | Local booking persistence |
+| Git | Version control |
+| GitHub | Source code hosting |
+
+The project should use normal CSS rather than introducing a new styling framework unnecessarily.
+
+The current form design has already been approved by the business owner. Development time should be spent on functionality rather than redesigning the interface.
+
+## 6.2 Application architecture
+
+The basic workflow is:
+
+```text
+              EMPLOYEE
+                  |
+                  v
+            BOOKING FORM
+                  |
+                  v
+          REACT APPLICATION
+                  |
+          +-------+-------+
+          |               |
+          v               v
+     BOOKING DATA    EXCURSION DATA
+          |               |
+          |               v
+          |         IMAGE SELECTION
+          |               |
+          +-------+-------+
+                  |
+                  v
+             PDF GENERATOR
+                  |
+                  v
+             PDF TEMPLATE
+                  |
+                  v
+             GENERATED PDF
+                  |
+          +-------+-------+
+          |               |
+          v               v
+       DOWNLOAD        SHARE
+                       WHATSAPP
+```
+
+The diagram represents the intended workflow, not a fully implemented system.
+
+## 6.3 React components
+
+The application should be divided into smaller components.
+
+Recommended structure:
+
+```text
+ticket-system/
+│
+├── public/
+│   ├── templates/
+│   │   └── ticket-template.pdf
+│   │
+│   └── images/
+│       ├── whale-watching.jpg
+│       ├── dolphin-tour.jpg
+│       └── sunset-cruise.jpg
+│
+├── src/
+│   │
+│   ├── components/
+│   │   ├── BookingForm.jsx
+│   │   ├── BookingList.jsx
+│   │   ├── BookingCard.jsx
+│   │   ├── PDFPreview.jsx
+│   │   └── ExcursionSelector.jsx
+│   │
+│   ├── data/
+│   │   └── excursions.js
+│   │
+│   ├── utils/
+│   │   ├── generatePDF.js
+│   │   ├── storage.js
+│   │   └── calculations.js
+│   │
+│   ├── App.jsx
+│   ├── main.jsx
+│   └── index.css
+│
+├── package.json
+└── README.md
+```
+
+The structure can be adjusted to match the existing project. There is no need to recreate files that already exist.
+
+### BookingForm.jsx
+
+Responsible for:
+
+- Displaying the form.
+- Receiving customer information.
+- Receiving excursion information.
+- Handling form input.
+- Validating the entered information.
+- Submitting the booking.
+
+### BookingList.jsx
+
+Responsible for:
+
+- Displaying saved bookings.
+- Providing access to existing bookings.
+- Selecting bookings for editing.
+
+### BookingCard.jsx
+
+Responsible for displaying an individual booking.
+
+### ExcursionSelector.jsx
+
+Responsible for selecting an excursion and retrieving its associated image.
+
+### PDFPreview.jsx
+
+Responsible for showing the user a preview or summary of the ticket before exporting.
+
+A full embedded PDF preview is optional if it becomes too complicated.
+
+### generatePDF.js
+
+Responsible for:
+
+- Loading the original PDF template.
+- Reading the booking information.
+- Inserting text.
+- Inserting the selected image.
+- Exporting the final PDF.
+
+### storage.js
+
+Responsible for:
+
+- Saving bookings.
+- Retrieving bookings.
+- Updating bookings.
+- Deleting bookings.
+- Managing previous versions if implemented.
+
+### calculations.js
+
+Responsible for payment calculations and other reusable calculations.
+
+# 7. Data Structure
+
+The application should represent each booking as a JavaScript object.
+
+Example:
+
+```javascript
+const booking = {
+  id: "BK-104",
+
+  customer: {
+    name: "John",
+    surname: "Smith",
+    email: "john@example.com",
+    phone: "+34 600 000 000",
+  },
+
+  excursion: {
+    id: "whale-watching",
+    name: "Whale Watching",
+    image: "/images/whale-watching.jpg",
+  },
+
+  date: "2026-12-10",
+  time: "10:00",
+
+  direction: "Example route",
+
+  participants: 2,
+
+  payment: {
+    total: 120,
+    deposit: 40,
+    remaining: 80,
+  },
+
+  notes: "",
+
+  status: "Confirmed",
+
+  createdAt: "2026-12-01T10:00:00.000Z",
+  updatedAt: "2026-12-01T10:00:00.000Z",
+};
+```
+
+All example information is illustrative.
+
+The exact fields should match the supplied ticket template and the business's actual booking workflow.
+
+## 7.1 Why use objects?
+
+Objects group related information together.
+
+Instead of passing customer name, surname, phone number, date, excursion and price separately into every function, the application can pass one booking object.
+
+For example:
+
+```javascript
+generatePDF(booking);
+```
+
+This makes the application easier to understand and maintain.
+
+## 7.2 Why use arrays?
+
+The application will eventually need to store multiple bookings.
+
+An array can contain multiple booking objects:
+
+```javascript
+const bookings = [
+  bookingOne,
+  bookingTwo,
+  bookingThree,
+];
+```
+
+The application can then display the array using React.
+
+## 7.3 Payment calculations
+
+The remaining amount should be calculated rather than independently entered.
+
+```javascript
+export function calculateRemaining(total, deposit) {
+  return total - deposit;
+}
+```
+
+The application should also validate that:
+
+- Total is not negative.
+- Deposit is not negative.
+- Deposit does not exceed the total unless the business explicitly permits overpayment.
+
+## 7.4 Booking identifiers
+
+Each booking needs a unique identifier.
+
+A simple option is:
+
+```javascript
+const id = crypto.randomUUID();
+```
+
+This prevents bookings from being identified only by customer name.
+
+Two customers can have the same name, so names should not be used as unique identifiers.
+
+The ticket number displayed to customers can be generated separately if the business has a required numbering format.
+
+# 8. State Management and Form Functionality
+
+React state is important because it allows the application to respond to user input.
+
+For example, when a user types a customer's name, the application needs to remember that value.
+
+A controlled input uses React state as its source of truth.
+
+Example:
+
+```jsx
+const [customerName, setCustomerName] = useState("");
+
+<input
+  type="text"
+  value={customerName}
+  onChange={(event) => {
+    setCustomerName(event.target.value);
+  }}
+/>
+```
+
+The process is:
+
+1. React creates a state variable.
+2. The input displays its current value.
+3. The user types something.
+4. The onChange event receives the new value.
+5. setCustomerName updates the state.
+6. React updates the interface.
+
+For this application, it is preferable to gradually move towards a single booking object in state rather than managing many unrelated variables.
+
+For example:
+
+```javascript
+const [formData, setFormData] = useState({
+  customerName: "",
+  customerSurname: "",
+  email: "",
+  phone: "",
+  excursion: "",
+  date: "",
+  time: "",
+  participants: 1,
+  total: 0,
+  deposit: 0,
+  notes: "",
+  status: "Pending",
+});
+```
+
+A reusable input handler can update individual fields.
+
+```javascript
+function handleChange(event) {
+  const { name, value } = event.target;
+
+  setFormData((previousData) => ({
+    ...previousData,
+    [name]: value,
+  }));
+}
+```
+
+This is an important React pattern because it avoids writing a separate event handler for every input.
+
+Remember that HTML number inputs still return their values as strings. Convert numeric values before performing calculations or storing them as numbers.
+
+# 9. PDF Generation
+
+## 9.1 Why use a PDF template?
+
+The business has already supplied a PDF ticket template.
+
+It is better to reuse that design rather than trying to recreate the entire document using JavaScript.
+
+This has several advantages:
+
+- The business's existing design is preserved.
+- The second page remains unchanged.
+- The developer only needs to insert dynamic information.
+- The PDF layout is more predictable.
+- Less time is spent recreating existing artwork.
+
+## 9.2 How pdf-lib works
+
+The application will use pdf-lib to load and modify the PDF.
+
+The basic process:
+
+1. Fetch the original PDF.
+2. Read its bytes.
+3. Load it using PDFDocument.
+4. Retrieve the pages.
+5. Select the first page.
+6. Insert text at the correct coordinates.
+7. Insert the excursion photograph.
+8. Save the modified PDF.
+9. Download the result.
+
+## 9.3 Basic implementation
+
+Install pdf-lib:
+
+```bash
+npm install pdf-lib
+```
+
+Create:
+
+`src/utils/generatePDF.js`
+
+Example:
+
+```javascript
+import { PDFDocument, rgb } from "pdf-lib";
+
+export async function generatePDF(formData) {
+
+  // Load the original template
+  const response = await fetch(
+    "/templates/ticket-template.pdf"
+  );
+
+  const templateBytes = await response.arrayBuffer();
+
+  // Load the PDF
+  const pdfDoc = await PDFDocument.load(templateBytes);
+
+  // Retrieve the pages
+  const pages = pdfDoc.getPages();
+
+  // Select page one
+  const firstPage = pages[0];
+
+  // Insert customer name
+  firstPage.drawText(
+    formData.customerName,
+    {
+      x: 120,
+      y: 680,
+      size: 12,
+      color: rgb(0, 0, 0),
+    }
+  );
+
+  // Insert excursion name
+  firstPage.drawText(
+    formData.excursion,
+    {
+      x: 120,
+      y: 640,
+      size: 12,
+      color: rgb(0, 0, 0),
+    }
+  );
+
+  // Save PDF
+  const pdfBytes = await pdfDoc.save();
+
+  return pdfBytes;
+}
+```
+
+This is a starting example, not a complete implementation.
+
+The coordinates are illustrative and must be measured using the actual supplied template.
+
+## 9.4 Understanding PDF coordinates
+
+One of the most important parts of PDF generation is understanding the coordinate system.
+
+Unlike normal webpage positioning, PDF coordinates are usually measured from the bottom-left corner.
+
+The origin is:
+
+```text
+(0,0)
+```
+
+The X-axis moves from left to right.
+
+The Y-axis moves from bottom to top.
+
+For example:
+
+```javascript
+firstPage.drawText("John Smith", {
+  x: 120,
+  y: 680,
+});
+```
+
+This places text 120 units from the left and 680 units from the bottom.
+
+You will need to inspect the actual PDF dimensions and test the positions.
+
+Do not assume the example coordinates will match the supplied document.
+
+## 9.5 Inserting images
+
+The selected excursion image must be inserted into the first page.
+
+pdf-lib supports embedding image files such as JPG and PNG.
+
+The general process is:
+
+```javascript
+const imageResponse = await fetch(imagePath);
+
+const imageBytes = await imageResponse.arrayBuffer();
+
+const embeddedImage = await pdfDoc.embedJpg(imageBytes);
+
+firstPage.drawImage(embeddedImage, {
+  x: 350,
+  y: 450,
+  width: 150,
+  height: 100,
+});
+```
+
+This example assumes the image is a JPEG.
+
+For PNG images, use embedPng instead.
+
+The image position, size and aspect ratio must be adjusted to match the template.
+
+## 9.6 Preserving page two
+
+The original template already contains two pages.
+
+The application should only draw dynamic information on page one.
+
+It should not remove or recreate page two.
+
+When the PDF is saved, the existing second page should remain in the document.
+
+## 9.7 Downloading the PDF
+
+After saving the PDF, convert the bytes into a Blob and create a download link.
+
+Example:
+
+```javascript
+const pdfBytes = await generatePDF(formData);
+
+const blob = new Blob([pdfBytes], {
+  type: "application/pdf",
+});
+
+const url = URL.createObjectURL(blob);
+
+const link = document.createElement("a");
+
+link.href = url;
+link.download = "excursion-ticket.pdf";
+
+link.click();
+
+URL.revokeObjectURL(url);
+```
+
+This is the basic browser download approach.
+
+The final implementation should also handle errors and clean up resources safely.
+
+## 9.8 Sharing through WhatsApp
+
+The initial version should prioritise downloading the PDF.
+
+Direct WhatsApp sharing can be investigated afterwards.
+
+A browser may support sharing files through the Web Share API, but support depends on the device and browser.
+
+The application should not assume that every device supports file sharing.
+
+A practical fallback is:
+
+1. Generate the PDF.
+2. Download it.
+3. Open WhatsApp.
+4. Attach the PDF manually.
+
+Automatic WhatsApp messaging is outside the initial project scope.
+
+# 10. LocalStorage and Booking Management
+
+## 10.1 What is LocalStorage?
+
+LocalStorage is a browser feature that allows websites to save information locally.
+
+It stores information as key-value pairs.
+
+It is useful for this project because it does not require a backend.
+
+## 10.2 Saving a booking
+
+JavaScript objects must be converted into JSON before being stored.
+
+```javascript
+localStorage.setItem(
+  "bookings",
+  JSON.stringify(bookings)
+);
+```
+
+## 10.3 Retrieving bookings
+
+```javascript
+const savedBookings = JSON.parse(
+  localStorage.getItem("bookings") || "[]"
+);
+```
+
+This retrieves the saved array.
+
+## 10.4 Recommended storage functions
+
+Create `src/utils/storage.js`.
+
+It should contain reusable functions such as:
+
+```javascript
+export function getBookings() {
+  // Retrieve bookings from LocalStorage
+}
+
+export function saveBooking(booking) {
+  // Add a new booking
+}
+
+export function updateBooking(updatedBooking) {
+  // Update an existing booking
+}
+
+export function deleteBooking(id) {
+  // Delete a booking
+}
+```
+
+These are the responsibilities of the functions. Their complete implementations should be developed and tested separately.
+
+## 10.5 Editing a booking
+
+The editing process should work as follows:
+
+1. Retrieve the booking from LocalStorage.
+2. Select the booking using its unique ID.
+3. Load its values into the form.
+4. Allow the employee to modify the information.
+5. Update the existing booking rather than creating a duplicate.
+6. Generate a new PDF.
+
+This is especially important when an excursion needs to be rescheduled.
+
+## 10.6 Previous versions
+
+If time permits, add a small history array to each booking.
+
+Example:
+
+```javascript
+const booking = {
+  id: "BK-104",
+
+  currentVersion: {
+    date: "2026-12-12",
+    status: "Rescheduled",
+  },
+
+  history: [
+    {
+      date: "2026-12-10",
+      status: "Confirmed",
+    },
+  ],
+};
+```
+
+The structure is illustrative.
+
+The previous version should be recorded before overwriting the current booking.
+
+This allows employees to see what the booking looked like before it was changed.
+
+## 10.7 Important LocalStorage limitations
+
+LocalStorage:
+
+- Is tied to a particular browser and origin.
+- Is not automatically synchronised between devices.
+- Can be cleared by the user.
+- Can be lost when browser data is removed.
+- Is not suitable as a secure database for sensitive customer information.
+
+For these reasons, a booking export/import backup feature is recommended.
+
+The business should also understand that a locally stored prototype is not equivalent to a central booking-management system.
+
+# 11. Two-Week Development Plan
+
+The development schedule below is the recommended ten-working-day plan.
+
+It combines the original 15-day roadmap into a more focused two-week implementation schedule.
+
+The most important principle is to finish the complete booking-to-PDF workflow before spending time on optional features.
+
+The existing form design has already received approval, so major visual redesign is not part of this schedule.
+
+---
+
+## WEEK 1 — Core Application
+
+**Goal:** Build a working form that can generate the correct two-page PDF.
+
+### DAY 1 — Project setup and JavaScript fundamentals
+
+**Objective:** Prepare the development environment and understand the project structure.
+
+Tasks:
+
+1. Install Node.js.
+2. Install VS Code.
+3. Install Git.
+4. Create a React application using Vite.
+5. Install dependencies.
+6. Start the development server.
+7. Understand the project structure.
+8. Understand React components.
+9. Learn JavaScript variables, objects, arrays and functions.
+10. Create a basic JavaScript booking object.
+
+Topics to learn:
+
+- JavaScript fundamentals.
+- Import and export.
+- JSX.
+- React components.
+- npm and Vite.
+- Git basics.
+
+Deliverable:
+
+A working React application running locally.
+
+Completion criteria:
+
+- The development server starts.
+- The application opens in the browser.
+- The developer understands the purpose of App.jsx and main.jsx.
+- A basic booking object can be created and accessed.
+
+### DAY 2 — Booking form and CSS
+
+**Objective:** Build the booking interface.
+
+Tasks:
+
+1. Inspect the PDF supplied by the business owner.
+2. Identify the information required by the ticket.
+3. Compare the PDF fields with the existing BookingForm.jsx.
+4. Add missing customer information fields.
+5. Add ticket number.
+6. Add payment information.
+7. Add experience selection.
+8. Add date and time inputs.
+9. Add participant information.
+10. Add notes.
+11. Add booking status.
+12. Organise the form into logical sections.
+
+Topics to learn:
+
+- HTML form elements.
+- React JSX.
+- Input types.
+- Labels.
+- Select elements.
+- CSS Flexbox.
+- CSS Grid.
+- Width and height.
+- Alignment.
+- Display properties.
+- Responsive design.
+
+Important existing progress:
+
+The form has already been adapted to match the supplied PDF template.
+
+Customer name and surname have already been implemented as controlled React inputs.
+
+The next important learning exercise is implementing the experience dropdown.
+
+The business owner has already approved the current appearance. Therefore, concentrate on missing functionality and small usability corrections rather than redesigning the entire interface.
+
+Deliverable:
+
+A complete-looking booking form.
+
+Completion criteria:
+
+- All required fields are present.
+- The experience dropdown works visually.
+- Inputs are clearly labelled.
+- The form is usable on a phone.
+- The layout corresponds to the supplied ticket template.
+
+### DAY 3 — JavaScript form functionality
+
+**Objective:** Make the form actually work.
+
+Tasks:
+
+1. Understand React useState.
+2. Connect input values to React state.
+3. Implement controlled inputs.
+4. Implement a reusable handleChange function.
+5. Handle dropdown selection.
+6. Handle numeric inputs.
+7. Implement form submission.
+8. Add required-field validation.
+9. Add basic input validation.
+10. Calculate the remaining payment amount.
+11. Display the calculated values.
+
+Topics to learn:
+
+- JavaScript events.
+- React state.
+- useState.
+- onChange.
+- onSubmit.
+- Event objects.
+- Conditional rendering.
+- Array and object updates.
+- Number conversion.
+- Basic validation.
+
+Deliverable:
+
+A functional form that produces a complete booking object.
+
+Completion criteria:
+
+- Typing into an input updates React state.
+- Selecting an experience updates the selected value.
+- Numeric values are correctly converted.
+- Remaining payment is calculated automatically.
+- Incomplete bookings cannot be submitted.
+- The form data can be printed using console.log for debugging.
+
+### DAY 4 — PDF template preparation
+
+**Objective:** Prepare the actual PDF template for automated editing.
+
+Tasks:
+
+1. Locate the PDF supplied by the business owner.
+2. Inspect both pages.
+3. Confirm the page dimensions.
+4. Identify every dynamic field on page one.
+5. Identify which elements are permanent.
+6. Identify the exact location of each dynamic field.
+7. Inspect available excursion images in the GitHub repository.
+8. Identify their filenames and formats.
+9. Prepare the PDF template in the public directory.
+10. Test loading the PDF from the application.
+
+Topics to learn:
+
+- PDF structure.
+- PDF coordinates.
+- Static versus dynamic content.
+- Public asset paths.
+- Fetch.
+- ArrayBuffer.
+- Asynchronous JavaScript.
+
+Deliverable:
+
+A PDF template accessible from the application.
+
+Completion criteria:
+
+- The application can load the original PDF.
+- Both pages are preserved.
+- The dynamic positions are documented.
+- Image assets have been identified or missing assets documented.
+
+### DAY 5 — PDF generation
+
+**Objective:** Generate the first working ticket.
+
+Tasks:
+
+1. Install pdf-lib.
+2. Create generatePDF.js.
+3. Load the template.
+4. Read the booking object.
+5. Retrieve page one.
+6. Insert customer information.
+7. Insert excursion information.
+8. Insert payment information.
+9. Insert the selected excursion photograph.
+10. Save the generated PDF.
+11. Implement the download functionality.
+12. Test the generated document.
+
+Topics to learn:
+
+- npm package installation.
+- pdf-lib.
+- Async/await.
+- PDFDocument.
+- drawText.
+- drawImage.
+- embedJpg and embedPng.
+- Blob.
+- URL.createObjectURL.
+- Error handling.
+
+Deliverable:
+
+The first complete two-page PDF ticket.
+
+Completion criteria:
+
+- The PDF downloads.
+- Customer information is correct.
+- Excursion information is correct.
+- Payment calculations are correct.
+- The selected image is included.
+- Page two remains unchanged.
+- The PDF opens successfully.
+
+**Week 1 milestone:** The application can create a booking and generate its corresponding PDF.
+
+This is the most important milestone in the project.
+
+---
+
+## WEEK 2 — Booking Management and Finalisation
+
+**Goal:** Make the application practical for everyday business use.
+
+### DAY 6 — LocalStorage
+
+**Objective:** Save bookings in the browser.
+
+Tasks:
+
+1. Learn what LocalStorage is.
+2. Learn JSON.stringify.
+3. Learn JSON.parse.
+4. Create storage.js.
+5. Implement getBookings.
+6. Implement saveBooking.
+7. Generate unique booking IDs.
+8. Save submitted bookings.
+9. Retrieve saved bookings when the application loads.
+10. Test refreshing the browser.
+
+Topics to learn:
+
+- LocalStorage.
+- JSON.
+- JavaScript arrays.
+- Array methods.
+- Persistent browser storage.
+
+Deliverable:
+
+Bookings remain available after refreshing the application.
+
+Completion criteria:
+
+- New bookings are saved.
+- Saved bookings can be retrieved.
+- Multiple bookings can be stored.
+- Refreshing the page does not erase the bookings.
+
+### DAY 7 — Booking list
+
+**Objective:** Allow employees to find previous bookings.
+
+Tasks:
+
+1. Create BookingList.jsx.
+2. Retrieve saved bookings.
+3. Display the bookings.
+4. Create a BookingCard.jsx component.
+5. Display customer names.
+6. Display excursion names.
+7. Display booking dates.
+8. Display booking statuses.
+9. Add a button to edit each booking.
+10. Add a delete action.
+
+Topics to learn:
+
+- React props.
+- Rendering arrays.
+- Array.map().
+- Component reuse.
+- Conditional rendering.
+- Passing functions between components.
+
+Deliverable:
+
+A working list of previously created bookings.
+
+Completion criteria:
+
+- All saved bookings are displayed.
+- Each booking displays the correct information.
+- The employee can select an existing booking.
+- The interface handles an empty booking list.
+
+### DAY 8 — Editing bookings
+
+**Objective:** Allow employees to modify previous bookings.
+
+Tasks:
+
+1. Implement booking selection.
+2. Retrieve the selected booking.
+3. Load its information into the form.
+4. Distinguish between new and existing bookings.
+5. Update existing bookings using their IDs.
+6. Save the updated booking.
+7. Prevent duplicate records.
+8. Regenerate the PDF using the updated information.
+
+Topics to learn:
+
+- React state sharing.
+- Props.
+- Object updates.
+- Array.find().
+- Array.map().
+- Array.filter().
+- Updating LocalStorage.
+
+Deliverable:
+
+An existing booking can be opened, modified and saved.
+
+Completion criteria:
+
+- The correct booking loads into the form.
+- Its customer information is preserved.
+- Changing one field does not erase other fields.
+- Saving updates the existing booking.
+- The updated PDF contains the new information.
+
+### DAY 9 — Rescheduling and backup
+
+**Objective:** Handle changing excursion plans.
+
+Tasks:
+
+1. Implement status changes.
+2. Support rescheduling.
+3. Update excursion dates and times.
+4. Recalculate payment information when required.
+5. Save previous booking versions if time permits.
+6. Implement deletion confirmation.
+7. Add booking export.
+8. Add booking import.
+9. Test restoring exported bookings.
+
+Topics to learn:
+
+- Conditional logic.
+- State transitions.
+- Array manipulation.
+- JSON export.
+- JSON import.
+- File downloads.
+- File inputs.
+
+Deliverable:
+
+A booking-management system that can handle changed plans.
+
+Completion criteria:
+
+- A booking can be rescheduled.
+- Its status can be updated.
+- The updated information is saved.
+- Previous information can be retained if version history is implemented.
+- Booking backups can be exported and restored.
+
+### DAY 10 — Testing, finishing and deployment
+
+**Objective:** Verify the application and prepare it for demonstration.
+
+Tasks:
+
+1. Test the complete booking workflow.
+2. Test all required form fields.
+3. Test missing information.
+4. Test incorrect numeric values.
+5. Test long customer names.
+6. Test different excursions.
+7. Test different excursion images.
+8. Test the two-page PDF.
+9. Test editing bookings.
+10. Test rescheduling.
+11. Test deletion.
+12. Test LocalStorage persistence.
+13. Test on a real phone.
+14. Fix important errors.
+15. Create a production build.
+16. Deploy the application.
+17. Write final project documentation.
+
+Topics to learn:
+
+- Debugging.
+- Browser developer tools.
+- Responsive testing.
+- Production builds.
+- Basic deployment.
+- Git commits.
+
+Deliverable:
+
+A working and demonstrable MVP.
+
+Completion criteria:
+
+- The complete workflow works.
+- PDF formatting is correct.
+- The application is usable on mobile.
+- Important errors are handled.
+- The production build succeeds.
+- The application is accessible at its deployment address.
+
+---
+
+# 12. Testing Strategy
+
+Testing should happen throughout development, not only on the final day.
+
+## 12.1 Form testing
+
+Test the following:
+
+| Test | Expected result |
+|---|---|
+| Enter valid customer name | Value is accepted |
+| Leave required name empty | Validation error |
+| Enter invalid email | Validation error |
+| Enter zero participants | Rejected |
+| Enter negative price | Rejected |
+| Enter deposit larger than total | Rejected unless permitted |
+| Select an excursion | Correct experience selected |
+| Change the date | New date is displayed |
+| Enter notes | Notes are preserved |
+
+## 12.2 PDF testing
+
+| Test | Expected result |
+|---|---|
+| Generate a valid booking | PDF downloads |
+| Generate Whale Watching ticket | Whale image appears |
+| Generate another excursion | Corresponding image appears |
+| Change customer name | New name appears |
+| Change excursion date | New date appears |
+| Change payment information | Correct amounts appear |
+| Open page two | Terms remain unchanged |
+| Enter a long customer name | Text remains readable |
+| Open PDF on mobile | Document displays correctly |
+
+## 12.3 Booking management testing
+
+| Test | Expected result |
+|---|---|
+| Create booking | Booking is saved |
+| Refresh page | Booking remains |
+| Create second booking | Both are displayed |
+| Edit first booking | Correct booking updates |
+| Reschedule | New date is saved |
+| Delete booking | Booking is removed |
+| Export bookings | Backup file downloads |
+| Import backup | Bookings are restored |
+
+# 13. Risks and Important Considerations
+
+## 13.1 LocalStorage and multiple employees
+
+The application will not synchronise data between different devices.
+
+This is acceptable for the initial prototype, but the business must understand the limitation.
+
+A shared database would be required for a genuinely shared multi-user booking system.
+
+## 13.2 PDF coordinates
+
+PDF positioning can be time-consuming because text must be inserted at exact locations.
+
+The developer should test each field separately rather than inserting everything at once.
+
+## 13.3 Image availability
+
+The image requirement depends on finding the correct images in the existing repository.
+
+The developer should inspect the repository before implementing the image mapping.
+
+If the images cannot be found, the business owner must supply them.
+
+## 13.4 Image formats
+
+The image implementation must account for JPEG and PNG files.
+
+Large images should be resized or optimised where appropriate to avoid unnecessarily large PDF files.
+
+## 13.5 Browser compatibility
+
+The application should be tested on the browsers and mobile devices used by the business.
+
+The PDF download and sharing experience may differ between devices.
+
+## 13.6 Data loss
+
+LocalStorage is not a permanent backup.
+
+An export/import feature is recommended, and the business should keep copies of important booking information.
+
+## 13.7 Customer privacy
+
+Customer names, phone numbers and email addresses are personal information.
+
+The application should not expose customer records publicly.
+
+If the application is deployed online, access to the application and stored data should be considered carefully. LocalStorage should not be treated as encrypted or secure storage.
+
+---
+
+# 14. Future Improvements
+
+The following features can be considered after the MVP is complete.
+
+### Backend and database
+
+Introduce a central database so multiple employees can access the same bookings.
+
+### Authentication
+
+Add employee accounts and permissions.
+
+### Availability management
+
+Introduce excursion schedules, capacity management and availability checks.
+
+### WhatsApp integration
+
+Investigate ways to simplify sending generated tickets to customers.
+
+### PWA support
+
+Make the application installable and improve offline functionality.
+
+### Cloud backups
+
+Automatically back up bookings to a secure central location.
+
+### Advanced booking history
+
+Maintain a complete history of changes to every booking.
+
+These features should not delay the first working version.
+
+# 15. Recommended Development Workflow
+
+A developer should follow a consistent process.
+
+For every feature:
+
+1. Understand what the feature needs to accomplish.
+2. Identify which component or file is responsible.
+3. Break the feature into smaller tasks.
+4. Implement one part at a time.
+5. Test the functionality.
+6. Check for errors in the browser console.
+7. Commit working changes using Git.
+8. Move to the next feature.
+
+Avoid writing large amounts of code without testing.
+
+## Example: Implementing the experience dropdown
+
+1. Create an array of available excursions.
+2. Import the array into BookingForm.
+3. Display its entries using map().
+4. Connect the select element to React state.
+5. Retrieve the selected excursion.
+6. Retrieve its associated image.
+7. Pass the selected information to the PDF generator.
+8. Test the generated PDF.
+
+This approach makes debugging considerably easier.
+
+# 16. Definition of Done
+
+The project should be considered complete when the following essential requirements work:
+
+- [ ] An employee can enter customer information.
+- [ ] An employee can enter excursion information.
+- [ ] An employee can enter payment information.
+- [ ] Remaining payment is calculated automatically.
+- [ ] An employee can select an excursion.
+- [ ] The correct excursion image is selected.
+- [ ] A two-page PDF is generated.
+- [ ] The PDF contains the correct customer information.
+- [ ] The PDF contains the correct payment information.
+- [ ] The PDF contains the correct excursion information.
+- [ ] Page two preserves the original terms and conditions.
+- [ ] The generated PDF can be downloaded.
+- [ ] Bookings can be saved locally.
+- [ ] Previously saved bookings can be retrieved.
+- [ ] Existing bookings can be edited.
+- [ ] Bookings can be rescheduled.
+- [ ] The application works on a mobile device.
+
+Previous-version history, backup/import and advanced sharing are desirable additions, but should not prevent delivery of the essential workflow.
+
+# 17. Final Project Assessment
+
+The Excursion Ticket Generator is a realistic two-week student software development project, provided the scope remains limited.
+
+The project provides practical experience with:
+
+- HTML and CSS.
+- JavaScript fundamentals.
+- React components.
+- React state management.
+- Form handling.
+- Input validation.
+- JavaScript objects and arrays.
+- Asynchronous programming.
+- External JavaScript libraries.
+- PDF generation.
+- Image processing and embedding.
+- Browser storage.
+- CRUD operations.
+- Debugging.
+- Git.
+- Deployment.
+
+The most important development milestone is the first successful PDF generated from the booking form.
+
+Once this works, the remaining work focuses on making the application practical for daily business use.
+
+The recommended priority is:
+
+1. Working form.
+2. Correct PDF generation.
+3. Excursion image selection.
+4. Booking storage.
+5. Booking editing and rescheduling.
+6. Testing and deployment.
+7. Optional improvements.
+
+**Final recommendation:** Deliver a reliable, simple application that solves the business's actual problem rather than attempting to build a complete booking-management platform in two weeks.
+
+A small application that reliably creates and updates excursion tickets is more valuable to the business than a complicated application with unfinished features.
+
+18. Current development status and handover notes
+One important distinction: the documentation above describes the complete project, but development has already started.
+
+Based on our previous work, the current situation is:
+Area	Current status
+Project concept and scope	Defined
+React + Vite setup	Completed
+Initial application	Created
+JavaScript fundamentals	Started
+Supplied PDF template	Received
+Booking form	Created and adapted to template
+Customer name and surname	Controlled React inputs implemented
+CSS	Existing design approved by boss
+Experience dropdown	Next functionality exercise
+PDF generation	Not implemented
+Excursion image mapping	Requirement identified; repository still needs inspection
+LocalStorage	Not implemented
+Booking editing	Not implemented
+
+Important instructions for the next developer
+1. Do not start the project from scratch. Continue from the existing GitHub repository.
+2. Inspect the existing BookingForm.jsx before changing anything.
+3. Preserve the current approved design.
+4. Compare the existing form against the actual supplied PDF template.
+5. Investigate the existing image files in GitHub before adding new images.
+6. Prioritise the first successful PDF generation.
+7. Do not introduce a backend unless the business requirements change.
+Recommended next development session
+The next logical task is to implement the experience dropdown using React state.
+
+After that, work on connecting the form fields into one booking object.
+
+This creates the foundation for PDF generation.
+19. Useful technical documentation
+These are the main resources a developer should keep available throughout the project.
+Subject	Documentation
+JavaScript	MDN JavaScript Guide
+React	React Learn
+React state	useState
+Vite	Vite Guide
+PDF generation	pdf-lib documentation
+Browser storage	MDN LocalStorage
+Git	Git documentation
+CSS	MDN CSS Reference
+
+
+Final project direction: Build the smallest reliable system that removes the business's repetitive Excel work. The two-week target is achievable for an MVP, especially because the PDF template and initial form already exist. The biggest technical challenges will be PDF positioning, image embedding and correctly managing edited bookings.
+
+The most important thing is to finish the complete workflow: enter booking → select excursion → generate PDF → save booking → retrieve and modify booking.
+
+That is the product the business actually needs.

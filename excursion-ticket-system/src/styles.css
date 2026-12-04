@@ -42,6 +42,7 @@ body{
 .form-actions button {
     height: 40px;
     width: 150px;
+    max-width: 50%;
     border-radius: 10px;
 }
 
@@ -81,6 +82,7 @@ select{
     border:none;
     font-size: large;
     padding-top: 5px;
+    padding: 10px;
 }
 
 .payment-status{
