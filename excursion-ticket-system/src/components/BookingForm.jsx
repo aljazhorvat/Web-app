@@ -1,18 +1,23 @@
 import { useState } from "react";
 
 function BookingForm() {
+    // PAYMENT
     const [paymentStatus, setPaymentStatus] = useState("unpaid");
     const [totalPrice, setTotalPrice] = useState("");
     const [deposit, setDeposit] = useState(0);
+    // CUSTOMER
     const [customerName, setCustomerName] = useState("");
     const [customerSurname, setCustomerSurname] = useState("");
     const [customerEmail, setCustomerEmail] = useState("");
     const [customerPhone, setCustomerPhone] = useState("");
+    // EXCURSION DETAILS
     const [excursion, setExcursion] = useState("");
     const [excursionDate, setExcursionDate] = useState("");
     const [departureTime, setDepartureTime] = useState("");
     const [participants, setParticipants] = useState("1");
     const [location, setLocation] = useState("");
+
+    const [notes, setNotes] = useState("");
 
     console.log(customerName);
     console.log(customerSurname);
@@ -20,8 +25,20 @@ function BookingForm() {
     console.log(customerEmail);
     console.log(customerPhone);
 
+    function handleSubmit(event) {
+        event.preventDefault();
+
+        console.log("Form submitted!");
+
+        const:
+            paymentStatus;
+            totalPrice;
+            deposit;
+            customerName;
+    }
+
     return (
-        <form className="booking-form">
+        <form className="booking-form" onSubmit={handleSubmit}>
                 <h3>Excursion details</h3>
                 <div className="form-section">
                     <h4>Payment</h4>
@@ -222,6 +239,8 @@ function BookingForm() {
                         id="notes"
                         placeholder=" Important information"
                         rows="3"
+                        value={notes}
+                        onChange={event => setNotes(event.target.value)}
                     />
             </div>
 
@@ -232,7 +251,7 @@ function BookingForm() {
 
                 <span className="spacer"></span>
                 
-                <button type="button" className="primary-button">
+                <button type="submit" className="primary-button">
                 Generate ticket
                 </button>
             </div>
