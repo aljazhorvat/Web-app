@@ -1,14 +1,24 @@
 import { useState } from "react";
 
 function BookingForm() {
+    const [paymentStatus, setPaymentStatus] = useState("unpaid");
+    const [totalPrice, setTotalPrice] = useState("");
+    const [deposit, setDeposit] = useState(0);
     const [customerName, setCustomerName] = useState("");
     const [customerSurname, setCustomerSurname] = useState("");
+    const [customerEmail, setCustomerEmail] = useState("");
+    const [customerPhone, setCustomerPhone] = useState("");
     const [excursion, setExcursion] = useState("");
+    const [excursionDate, setExcursionDate] = useState("");
+    const [departureTime, setDepartureTime] = useState("");
+    const [participants, setParticipants] = useState("1");
+    const [location, setLocation] = useState("");
 
     console.log(customerName);
     console.log(customerSurname);
     console.log(excursion);
-
+    console.log(customerEmail);
+    console.log(customerPhone);
 
     return (
         <form className="booking-form">
@@ -18,7 +28,12 @@ function BookingForm() {
                     <div className="form-grid">
                             <div className="payment-status">
                                 <span>Payment status : </span>
-                                <select id="payment-status" defaultValue="unpaid" required>
+                                <select 
+                                id="payment-status" 
+                                value={paymentStatus}
+                                onChange={(event) => setPaymentStatus(event.target.value)}
+                                required
+                                >
                                     <option value="paid">Paid</option>
                                     <option value="partially-paid">Partially paid</option>
                                     <option value="unpaid">Unpaid</option>
@@ -33,6 +48,8 @@ function BookingForm() {
                                     id="total-price"
                                     placeholder="0"
                                     min="0"
+                                    value={totalPrice}
+                                    onChange={event => setTotalPrice(event.target.value)}
                                     required
                                 />
                                 <span>€</span>
@@ -47,7 +64,8 @@ function BookingForm() {
                                     id="deposit"
                                     min="0"
                                     defaultValue="0"
-                                    
+                                    value={deposit}
+                                    onChange={event => setDeposit(event.target.value)}
                                 />
                                 <span>€</span>
                             </div> 
@@ -92,6 +110,8 @@ function BookingForm() {
                             type="email"
                             id="customer-email"
                             placeholder="customer@example.com"
+                            value = {customerEmail}
+                            onChange={(event) => setCustomerEmail(event.target.value)}
                             />
                         </div>  
 
@@ -103,6 +123,8 @@ function BookingForm() {
                             type="tel"
                             id="customer-phone"
                             placeholder="+1 234 567 890"
+                            value = {customerPhone}
+                            onChange={(event) => setCustomerPhone(event.target.value)}
                             />
                         </div>  
                     </div>
@@ -118,9 +140,8 @@ function BookingForm() {
                             </label>
                             <select 
                             id="excursion" 
-                            defaultValue="" 
                             value = {excursion}
-                            onChange = {(state) => setExcursion(state.target.value)}
+                            onChange = {(event) => setExcursion(event.target.value)}
                             required
                             >
                                 <option value="" disabled>
@@ -145,6 +166,8 @@ function BookingForm() {
                             <input
                             type="date"
                             id="date"
+                            value={excursionDate}
+                            onChange={event => setExcursionDate(event.target.value)}
                             />
                         </div>
 
@@ -155,6 +178,8 @@ function BookingForm() {
                             <input
                             type="time"
                             id="time"
+                            value={departureTime}
+                            onChange={event => setDepartureTime(event.target.value)}
                             />
                         </div>
 
@@ -167,7 +192,8 @@ function BookingForm() {
                             type="number"
                             id="participants"
                             min="1"
-                            defaultValue="1"
+                            value={participants}
+                            onChange={event => setParticipants(event.target.value)}
                             required
                             />
                         </div>
@@ -180,6 +206,8 @@ function BookingForm() {
                             type="text"
                             id="location"
                             placeholder="Enter location"
+                            value={location}
+                            onChange={event => setLocation(event.target.value)}
                             />
                         </div>
                     </div>
