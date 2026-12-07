@@ -1,11 +1,12 @@
 import { useState } from "react";
 
 function BookingForm() {
+    const [formError, setFormError] = useState("");
     // PAYMENT
     const [paymentStatus, setPaymentStatus] = useState("unpaid");
     const [totalPrice, setTotalPrice] = useState("");
     const [deposit, setDeposit] = useState(0);
-    const remainingPayment = totalPrice - deposit;
+    const remainingPayment = Number(totalPrice || 0) - Number(deposit || 0);
     // CUSTOMER
     const [customerName, setCustomerName] = useState("");
     const [customerSurname, setCustomerSurname] = useState("");
@@ -26,29 +27,94 @@ function BookingForm() {
     //console.log(customerEmail);
     //console.log(customerPhone);
 
-    function handleSubmit(event) {
-        event.preventDefault();
+function resetForm() {
+    // Payment
+    setPaymentStatus("unpaid");
+    setTotalPrice("");
+    setDeposit(0);
 
-        console.log("Form submitted!");
+    // Customer
+    setCustomerName("");
+    setCustomerSurname("");
+    setCustomerEmail("");
+    setCustomerPhone("");
 
-        const booking = {
-            paymentStatus,
-            totalPrice: Number(totalPrice),
-            deposit: Number(deposit),
-            remainingPayment: Number(remainingPayment),
-            customerName,
-            customerSurname,
-            customerEmail,
-            customerPhone,
-            excursion,
-            excursionDate,
-            departureTime,
-            participants: Number(participants),
-            location,
-            notes
-        }
-        console.log(booking);
+    // Excursion
+    setExcursion("");
+    setExcursionDate("");
+    setDepartureTime("");
+    setParticipants("1");
+    setLocation("");
+
+    // Additional information
+    setNotes("");
+
+    // Errors
+    setFormError("");
+}
+
+function handleSubmit(event) {
+    event.preventDefault();
+
+    const total = Number(totalPrice);
+    const paid = Number(deposit);
+
+    // Check payment amounts
+    if (!Number.isFinite(total) || total < 0) {
+        setFormError("Please enter a valid total price.");
+        return;
+    }
+
+    if (!Number.isFinite(paid) || paid < 0) {
+        setFormError("Please enter a valid deposit.");
+        return;
+    }
+
+    if (paid > total) {
+        setFormError("The deposit cannot be greater than the total price.");
+        return;
+    }
+
+    // Check payment status
+    if (paymentStatus === "paid" && paid !== total) {
+        setFormError("For a paid booking, the deposit must equal the total price.");
+        return;
+    }
+
+    if (paymentStatus === "partially-paid" && (paid <= 0 || paid >= total)) {
+        setFormError("A partially paid booking must have a deposit between €0 and the total price.");
+        return;
+    }
+
+    if (paymentStatus === "unpaid" && paid !== 0) {
+        setFormError("An unpaid booking must have a deposit of €0.");
+        return;
+    }
+
+    // If all checks pass, remove the old error
+    setFormError("");
+
+    const booking = {
+        paymentStatus,
+        totalPrice: total,
+        deposit: paid,
+        remainingPayment: total - paid,
+
+        customerName,
+        customerSurname,
+        customerEmail,
+        customerPhone,
+
+        excursion,
+        excursionDate,
+        departureTime,
+        participants: Number(participants),
+        location,
+        notes
     };
+
+    console.log("Booking created:", booking);
+}
 
     return (
         <form className="booking-form" onSubmit={handleSubmit}>
@@ -77,6 +143,7 @@ function BookingForm() {
                                     type="number"
                                     id="total-price"
                                     placeholder="0"
+                                    step="0.01"
                                     min="0"
                                     value={totalPrice}
                                     onChange={event => setTotalPrice(event.target.value)}
@@ -93,7 +160,7 @@ function BookingForm() {
                                     type="number"
                                     id="deposit"
                                     min="0"
-                                    defaultValue="0"
+                                    step="0.01"
                                     value={deposit}
                                     onChange={event => setDeposit(event.target.value)}
                                 />
@@ -257,9 +324,18 @@ function BookingForm() {
                     />
             </div>
 
+            {formError && (
+                <p className="form-error" role="alert">
+                    {formError}
+                </p>
+            )}
             <div className="form-actions">
-                <button type="reset" className="secondary-button">
-                Clear form
+                <button
+                type="button"
+                className="secondary-button"
+                onClick={resetForm}
+                >
+                    Clear form
                 </button>
 
                 <span className="spacer"></span>

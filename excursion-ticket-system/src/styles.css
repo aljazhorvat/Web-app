@@ -93,3 +93,13 @@ select{
     margin: 5px;
     padding-top: 5px;
 }
+
+.form-error {
+    color: #c62828;
+    background-color: #ffebee;
+    border: 1px solid #ef9a9a;
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin: 12px 0;
+    font-size: 0.9rem;
+}
