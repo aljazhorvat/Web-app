@@ -5,6 +5,7 @@ function BookingForm() {
     const [paymentStatus, setPaymentStatus] = useState("unpaid");
     const [totalPrice, setTotalPrice] = useState("");
     const [deposit, setDeposit] = useState(0);
+    const remainingPayment = totalPrice - deposit;
     // CUSTOMER
     const [customerName, setCustomerName] = useState("");
     const [customerSurname, setCustomerSurname] = useState("");
@@ -34,6 +35,7 @@ function BookingForm() {
             paymentStatus,
             totalPrice: Number(totalPrice),
             deposit: Number(deposit),
+            remainingPayment: Number(remainingPayment),
             customerName,
             customerSurname,
             customerEmail,
