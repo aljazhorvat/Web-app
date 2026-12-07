@@ -19,23 +19,34 @@ function BookingForm() {
 
     const [notes, setNotes] = useState("");
 
-    console.log(customerName);
-    console.log(customerSurname);
-    console.log(excursion);
-    console.log(customerEmail);
-    console.log(customerPhone);
+   // console.log(customerName);
+    //console.log(customerSurname);
+    //console.log(excursion);
+    //console.log(customerEmail);
+    //console.log(customerPhone);
 
     function handleSubmit(event) {
         event.preventDefault();
 
         console.log("Form submitted!");
 
-        const:
-            paymentStatus;
-            totalPrice;
-            deposit;
-            customerName;
-    }
+        const booking = {
+            paymentStatus,
+            totalPrice: Number(totalPrice),
+            deposit: Number(deposit),
+            customerName,
+            customerSurname,
+            customerEmail,
+            customerPhone,
+            excursion,
+            excursionDate,
+            departureTime,
+            participants: Number(participants),
+            location,
+            notes
+        }
+        console.log(booking);
+    };
 
     return (
         <form className="booking-form" onSubmit={handleSubmit}>
