@@ -1,4 +1,5 @@
 import { useState } from "react";
+import {generatePDF} from "../utils/generatePDF";
 
 function BookingForm() {
     const [formError, setFormError] = useState("");
@@ -20,12 +21,6 @@ function BookingForm() {
     const [location, setLocation] = useState("");
 
     const [notes, setNotes] = useState("");
-
-   // console.log(customerName);
-    //console.log(customerSurname);
-    //console.log(excursion);
-    //console.log(customerEmail);
-    //console.log(customerPhone);
 
 function resetForm() {
     // Payment

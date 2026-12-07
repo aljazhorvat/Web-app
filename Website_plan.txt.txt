@@ -1833,10 +1833,6 @@ PDF generation	pdf-lib documentation
 Browser storage	MDN LocalStorage
 Git	Git documentation
 CSS	MDN CSS Reference
-
-
 Final project direction: Build the smallest reliable system that removes the business's repetitive Excel work. The two-week target is achievable for an MVP, especially because the PDF template and initial form already exist. The biggest technical challenges will be PDF positioning, image embedding and correctly managing edited bookings.
-
 The most important thing is to finish the complete workflow: enter booking → select excursion → generate PDF → save booking → retrieve and modify booking.
-
 That is the product the business actually needs.
