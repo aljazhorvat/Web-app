@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {generatePDF} from "../utils/generatePDF";
+import { saveBooking } from "../utils/storage";
 
 function BookingForm() {
     const [formError, setFormError] = useState("");
