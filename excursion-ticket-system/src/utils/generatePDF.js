@@ -19,6 +19,11 @@ export async function generatePDF(booking) {
     // 5. Select the first page
     const firstPage = pages[0];
 
+    const { width, height } = firstPage.getSize();
+
+    console.log("PDF width:", width);
+    console.log("PDF height:", height);
+
     console.log("PDF loaded successfully!");
     console.log("Booking information:", booking);
     console.log("Number of pages:", pages.length);

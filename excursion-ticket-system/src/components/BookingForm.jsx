@@ -48,6 +48,19 @@ function resetForm() {
     setFormError("");
 }
 
+const handleGeneratePDF = async () => {
+
+    const booking = {
+        name: "Roman",
+        surname: "Stanislav",
+        activity: "MaxiCat",
+        price: 92
+    };
+
+    await generatePDF(booking);
+
+};
+
 function handleSubmit(event) {
     event.preventDefault();
 
@@ -113,6 +126,9 @@ function handleSubmit(event) {
 
     return (
         <form className="booking-form" onSubmit={handleSubmit}>
+            <button onClick={handleGeneratePDF}>
+                Test PDF
+            </button>
                 <h3>Excursion details</h3>
                 <div className="form-section">
                     <h4>Payment</h4>
@@ -230,25 +246,85 @@ function handleSubmit(event) {
                             <label htmlFor="excursion">
                             Experience :
                             </label>
-                            <select 
+                            <>
+                            <input
                             id="excursion" 
+                            list="excursion-options"
                             value = {excursion}
                             onChange = {(event) => setExcursion(event.target.value)}
                             required
-                            >
-                                <option value="" disabled>
-                                    Select an experience
-                                </option>
-                                <option value="whale-watching">
-                                    Whale watching
-                                </option>
-                                <option value="boat-trip">
-                                    Boat trip
-                                </option>
-                                <option value="private-tour">
-                                    Private tour
-                                </option>
-                            </select>
+                            ></input>
+                            <datalist id="excursion-options">
+                                <option value="accessible-diving-adventure-at-sea">Accessible Diving Adventure at Sea</option>
+                                <option value="bahriyeli-yacht-and-playful-dolphins">Bahriyeli Yacht and Playful Dolphins</option>
+                                <option value="camel-caravan-through-mountain-desert">Camel Caravan Through Mountain Desert</option>
+                                <option value="catamaran-and-dolphins-at-sea">Catamaran and Dolphins at Sea</option>
+                                <option value="champagne-toast-aboard-a-luxury-yacht">Champagne Toast Aboard a Luxury Yacht</option>
+                                <option value="classical-rock-spotlight-spectacle">Classical Rock Spotlight Spectacle</option>
+                                <option value="coastal-dirt-bike-adventure">Coastal Dirt Bike Adventure</option>
+                                <option value="coastal-dust-trail-adventure">Coastal Dust Trail Adventure</option>
+                                <option value="coastal-road-trip-adventure">Coastal Road Trip Adventure</option>
+                                <option value="coastal-roadtrip-through-paradise">Coastal Roadtrip Through Paradise</option>
+                                <option value="coastal-town-overlook-at-golden-hour">Coastal Town Overlook at Golden Hour</option>
+                                <option value="diamant-glass-bottom-boat-adventure">Diamant Glass-Bottom Boat Adventure</option>
+                                <option value="divers-and-turtle-beneath-blue-waters">Divers and Turtle Beneath Blue Waters</option>
+                                <option value="dolphin-watching-yacht-adventure">Dolphin Watching Yacht Adventure</option>
+                                <option value="excited-amphibious-cars-on-the-waves">Excited Amphibious Cars on the Waves</option>
+                                <option value="flamenco-under-sunset-lights">Flamenco Under Sunset Lights</option>
+                                <option value="forest-ropes-course-adventure">Forest Ropes Course Adventure</option>
+                                <option value="giant-stride-beneath-mountain-waters">Giant Stride Beneath Mountain Waters</option>
+                                <option value="glamorous-cabaret-under-neon-lights">Glamorous Cabaret Under Neon Lights</option>
+                                <option value="glittering-cabaret-showgirl-spectacular">Glittering Cabaret Showgirl Spectacular</option>
+                                <option value="golden-hour-atv-adventure">Golden Hour ATV Adventure</option>
+                                <option value="heart-shaped-dive-at-the-shipwreck">Heart-Shaped Dive at the Shipwreck</option>
+                                <option value="hiking-trails-and-volcanic-views">Hiking Trails and Volcanic Views</option>
+                                <option value="jet-ski-adventure-along-rugged-cliffs">Jet Ski Adventure Along Rugged Cliffs</option>
+                                <option value="jet-ski-race-along-mountainous-coastline">Jet Ski Race Along Mountainous Coastline</option>
+                                <option value="joyful-amphibious-cars-racing-at-sea">Joyful Amphibious Cars Racing at Sea</option>
+                                <option value="joyful-coastal-roadster-convoy">Joyful Coastal Roadster Convoy</option>
+                                <option value="karting-club-tenerife-race-start">Karting Club Tenerife Race Start</option>
+                                <option value="kayakers-above-turtle-below">Kayakers Above, Turtle Below</option>
+                                <option value="luxury-picnic-aboard-fivestarboat">Luxury Picnic Aboard Fivestarboat</option>
+                                <option value="luxury-yacht-cruise-above-the-blue">Luxury Yacht Cruise Above the Blue</option>
+                                <option value="luxury-yacht-cruising-with-al-fresco-dining">Luxury Yacht Cruising with Al Fresco Dining</option>
+                                <option value="luxury-yacht-day-at-the-resort">Luxury Yacht Day at the Resort</option>
+                                <option value="luxury-yacht-dining-by-the-coast">Luxury Yacht Dining by the Coast</option>
+                                <option value="luxury-yacht-feast-at-sea">Luxury Yacht Feast at Sea</option>
+                                <option value="luxury-yacht-water-slide-adventure">Luxury Yacht Water Slide Adventure</option>
+                                <option value="maroon-minibus-among-volcanic-peaks">Maroon Minibus Among Volcanic Peaks</option>
+                                <option value="medieval-joust-beneath-heraldic-banners">Medieval Joust Beneath Heraldic Banners</option>
+                                <option value="modern-powerboat-along-rugged-cliffs">Modern Powerboat Along Rugged Cliffs</option>
+                                <option value="nautilus-encounter-beneath-the-dive-boat">Nautilus Encounter Beneath the Dive Boat</option>
+                                <option value="ocean-fishing-adventure-with-marlin-and-tuna">Ocean Fishing Adventure with Marlin and Tuna</option>
+                                <option value="riders-along-the-mountain-trail">Riders Along the Mountain Trail</option>
+                                <option value="sailboat-and-dolphins-at-sea">Sailboat and Dolphins at Sea</option>
+                                <option value="sky-experience-coastal-helicopter-tour">Sky Experience Coastal Helicopter Tour</option>
+                                <option value="skyline-yacht-along-tenerife-coast">Skyline Yacht Along Tenerife Coast</option>
+                                <option value="stargazers-beneath-the-milky-way">Stargazers Beneath the Milky Way</option>
+                                <option value="sunny-coastal-parasailing-adventure">Sunny Coastal Parasailing Adventure</option>
+                                <option value="sunny-coastal-tuk-tuk-adventure">Sunny Coastal Tuk-Tuk Adventure</option>
+                                <option value="sunny-ocean-paddleboarding-duo">Sunny Ocean Paddleboarding Duo</option>
+                                <option value="sunny-seaside-yacht-adventure">Sunny Seaside Yacht Adventure</option>
+                                <option value="sunset-mustang-roadtrip-adventure">Sunset Mustang Roadtrip Adventure</option>
+                                <option value="tandem-paragliding-over-teide-coast">Tandem Paragliding Over Teide Coast</option>
+                                <option value="tenerife-volcanic-road-collage">Tenerife Volcanic Road Collage</option>
+                                <option value="thrilling-coastal-paramotor-adventure">Thrilling Coastal Paramotor Adventure</option>
+                                <option value="thrilling-coastal-towable-adventures">Thrilling Coastal Towable Adventures</option>
+                                <option value="thrilling-wildlife-park-adventures">Thrilling Wildlife Park Adventures</option>
+                                <option value="tropical-waterpark-adventure-collage">Tropical Waterpark Adventure Collage</option>
+                                <option value="ultimate-motocross-racing-montage">Ultimate Motocross Racing Montage</option>
+                                <option value="vibrant-catamaran-cruise-with-dolphin">Vibrant Catamaran Cruise with Dolphin</option>
+                                <option value="vibrant-flamenco-by-sunset-waters">Vibrant Flamenco by Sunset Waters</option>
+                                <option value="vibrant-twin-ticket-waterpark-collage">Vibrant Twin Ticket Waterpark Collage</option>
+                                <option value="vibrant-water-sports-adventure-collage">Vibrant Water Sports Adventure Collage</option>
+                                <option value="viking-longship-adventure-at-sea">Viking Longship Adventure at Sea</option>
+                                <option value="volcanic-off-road-adventure-collage">Volcanic Off-Road Adventure Collage</option>
+                                <option value="yacht-above-dolphins-below">Yacht Above, Dolphins Below</option>
+                                <option value="yacht-and-dolphins-off-the-volcanic-coast">Yacht and Dolphins off the Volcanic Coast</option>
+                                <option value="yellow-submarine-coastal-adventure">Yellow Submarine Coastal Adventure</option>
+                            </datalist>
+
+                            </>
                         </div>
 
                         <div className="form-group">
