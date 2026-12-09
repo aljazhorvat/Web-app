@@ -1,9 +1,12 @@
 import { useState } from "react";
 import {generatePDF} from "../utils/generatePDF";
-import { saveBooking } from "../utils/storage";
+import { getBookings, saveBooking } from "../utils/storage";
 
 function BookingForm() {
     const [formError, setFormError] = useState("");
+    const [ticketNumber, setTicketNumber] = useState("");
+    const fullTicketNumber =
+    `TNFT-${new Date().getFullYear()}-${ticketNumber.padStart(4, "0")}`;
     // PAYMENT
     const [paymentStatus, setPaymentStatus] = useState("unpaid");
     const [totalPrice, setTotalPrice] = useState("");
@@ -22,6 +25,7 @@ function BookingForm() {
     const [location, setLocation] = useState("");
 
     const [notes, setNotes] = useState("");
+
 
 function resetForm() {
     // Payment
@@ -91,6 +95,7 @@ function handleSubmit(event) {
     setFormError("");
 
     const booking = {
+        fullTicketNumber,
         paymentStatus,
         totalPrice: total,
         deposit: paid,
@@ -108,7 +113,16 @@ function handleSubmit(event) {
         location,
         notes
     };
-    saveBooking(booking);
+    
+    const bookings = getBookings();
+    const AlreadyExists = bookings.some(
+        (booking)=> booking.ticketNumber === fullTicketNumber
+    );
+    if (AlreadyExists){
+        setFormError("Current ticket number is the same as previous")
+        return;
+    }
+
     const saved = saveBooking(booking);
 
     if(!saved){
@@ -122,6 +136,25 @@ function handleSubmit(event) {
     return (
         <form className="booking-form" onSubmit={handleSubmit}>
                 <h3>Excursion details</h3>
+                <div className="form-section">
+                    <h4>Ticket number</h4>
+                    <div className="form-grid">
+                        <div className="ticket-number">
+                            <label htmlFor="ticket-number">
+                            Ticket number :
+                            </label>
+                            <input
+                            type="number"
+                            id="ticket-number"  
+                            min={1}
+                            max={9999}
+                            step={1}                          
+                            value = {ticketNumber}
+                            onChange={(event) => setTicketNumber(event.target.value)}
+                            />
+                        </div>
+                    </div>
+                </div>
                 <div className="form-section">
                     <h4>Payment</h4>
                     <div className="form-grid">
