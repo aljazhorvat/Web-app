@@ -1,14 +1,31 @@
 export function getBookings() {
     const savedBookings = localStorage.getItem("bookings");
-    if(savedbookings === null){
+
+    if(savedBookings === null){
         return [];
     }
-    return JSON.parse(savedBookings);
+
+    try {
+        const bookings = JSON.parse(savedBookings);
+        if(!Array.isArray(bookings)){
+            return [];
+        }
+        return bookings;
+    } catch (error){
+        console.error("Could not read saved bookings:", error);
+        return [];
+    }
 }
 
 export function saveBooking(booking) {
     const bookings = getBookings();
     bookings.push(booking);
-    localStorage.setItem("bookings", JSON.stringify(bookings));
+    try{
+        localStorage.setItem("bookings", JSON.stringify(bookings));
+        return true;
+    } catch(error){
+        console.error("Could not save booking:");
+        return false;
+    }
 }
 

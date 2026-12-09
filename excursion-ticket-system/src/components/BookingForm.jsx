@@ -49,19 +49,6 @@ function resetForm() {
     setFormError("");
 }
 
-const handleGeneratePDF = async () => {
-
-    const booking = {
-        name: "Roman",
-        surname: "Stanislav",
-        activity: "MaxiCat",
-        price: 92
-    };
-
-    await generatePDF(booking);
-
-};
-
 function handleSubmit(event) {
     event.preventDefault();
 
@@ -121,15 +108,19 @@ function handleSubmit(event) {
         location,
         notes
     };
+    saveBooking(booking);
+    const saved = saveBooking(booking);
+
+    if(!saved){
+        setFormError("Could not save the booking. Please try again.");
+        return;
+    }
 
     console.log("Booking created:", booking);
 }
 
     return (
         <form className="booking-form" onSubmit={handleSubmit}>
-            <button onClick={handleGeneratePDF}>
-                Test PDF
-            </button>
                 <h3>Excursion details</h3>
                 <div className="form-section">
                     <h4>Payment</h4>
