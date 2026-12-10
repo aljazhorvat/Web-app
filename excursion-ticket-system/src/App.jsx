@@ -25,7 +25,28 @@ function App() {
     function handleEditBooking(booking) {
         setSelectedBooking(booking);
     }
-    console.log(selectedBooking);
+
+    function handleBookingUpdated(updatedBooking) {
+        setBookings(previousBookings =>
+            previousBookings.map(booking =>
+                booking.ticketNumber === updatedBooking.ticketNumber
+                    ? updatedBooking
+                    : booking
+            )
+        );
+        setSelectedBooking(null);
+    }
+
+    function handleBookingUpdated(updatedBooking) {
+        setBookings(previousBookings =>
+            previousBookings.map(booking =>
+                booking.ticketNumber === updatedBooking.ticketNumber
+                    ? updatedBooking
+                    : booking
+            )
+        );
+        setSelectedBooking(null);
+    }
 
     return (
         <div className="app">
@@ -40,6 +61,8 @@ function App() {
                 <h2>New booking</h2>
                 <BookingForm
                     onBookingSaved={handleBookingSaved}
+                    onBookingUpdated={handleBookingUpdated}
+                    onCancelEdit={() => setSelectedBooking(null)}
                     selectedBooking={selectedBooking}
                 />
                 <h2>Previous bookings</h2>

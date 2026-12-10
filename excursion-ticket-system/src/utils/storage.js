@@ -42,7 +42,29 @@ export function getNextTicketNumber() {
 
     return String(highestNumber + 1).padStart(4, "0");
 }
-        
+
+export function updateBooking(updatedBooking) {
+    const bookings = getBookings();
+    const updatedBookings = bookings.map(booking => {
+        if (booking.ticketNumber === updatedBooking.ticketNumber) {
+            return updatedBooking;
+        }
+
+        return booking;
+    });
+
+    try {
+        localStorage.setItem(
+            "bookings",
+            JSON.stringify(updatedBookings)
+        );
+        return true;
+
+    } catch (error) {
+        console.error("Could not update booking:", error);
+        return false;
+    }
+}        
     
 
 

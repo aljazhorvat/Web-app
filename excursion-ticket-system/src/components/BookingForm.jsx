@@ -1,12 +1,10 @@
 import { useState, useEffect } from "react";
-import {generatePDF} from "../utils/generatePDF";
-import { getBookings, saveBooking, getNextTicketNumber } from "../utils/storage";
+import { generatePDF } from "../utils/generatePDF";
+import { getBookings, saveBooking, getNextTicketNumber, updateBooking } from "../utils/storage";
 
-function BookingForm({onBookingSaved, selectedBooking}) {
+function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedBooking }) {
     const [formError, setFormError] = useState("");
     const [ticketNumber, setTicketNumber] = useState("");
-    const fullTicketNumber =
-    `TNFT-${new Date().getFullYear()}-${ticketNumber.padStart(4, "0")}`;
     // PAYMENT
     const [paymentStatus, setPaymentStatus] = useState("unpaid");
     const [totalPrice, setTotalPrice] = useState("");
@@ -26,280 +24,300 @@ function BookingForm({onBookingSaved, selectedBooking}) {
     const [notes, setNotes] = useState("");
 
     useEffect(() => {
-    if (!selectedBooking) return;
+        if (!selectedBooking) return;
 
-    setTicketNumber(String(selectedBooking.ticketNumber.split("-").pop()));
-    setCustomerName(selectedBooking.customerName);
-    setCustomerSurname(selectedBooking.customerSurname);
-    setCustomerEmail(selectedBooking.customerEmail);
-    setCustomerPhone(selectedBooking.customerPhone);
-    setExcursion(selectedBooking.excursion);
-    setExcursionDate(selectedBooking.excursionDate);
-    setDepartureTime(selectedBooking.departureTime);
-    setParticipants(String(selectedBooking.participants));
-    setLocation(selectedBooking.location);
-    setPaymentStatus(selectedBooking.paymentStatus);
-    setTotalPrice(String(selectedBooking.totalPrice));
-    setDeposit(String(selectedBooking.deposit));
-}, [selectedBooking]);
+        setTicketNumber(selectedBooking.ticketNumber.split("-").pop());        
+        setCustomerName(selectedBooking.customerName);
+        setCustomerSurname(selectedBooking.customerSurname);
+        setCustomerEmail(selectedBooking.customerEmail);
+        setCustomerPhone(selectedBooking.customerPhone);
+        setExcursion(selectedBooking.excursion);
+        setExcursionDate(selectedBooking.excursionDate);
+        setDepartureTime(selectedBooking.departureTime);
+        setParticipants(String(selectedBooking.participants));
+        setLocation(selectedBooking.location);
+        setPaymentStatus(String(selectedBooking.paymentStatus));
+        setTotalPrice(String(selectedBooking.totalPrice));
+        setDeposit(String(selectedBooking.deposit));
+    }, [selectedBooking]);
 
-function resetForm() {
-    // Payment
-    setPaymentStatus("unpaid");
-    setTotalPrice("");
-    setDeposit(0);
-
-    // Customer
-    setCustomerName("");
-    setCustomerSurname("");
-    setCustomerEmail("");
-    setCustomerPhone("");
-
-    // Excursion
-    setExcursion("");
-    setExcursionDate("");
-    setDepartureTime("");
-    setParticipants("1");
-    setLocation("");
-
-    // Additional information
-    setNotes("");
-
-    // Errors
-    setFormError("");
-}
-
-function handleSubmit(event) {
-    event.preventDefault();
-
-    const total = Number(totalPrice);
-    const paid = Number(deposit);
-
-    // Check payment amounts
-    if (!Number.isFinite(total) || total < 0) {
-        setFormError("Please enter a valid total price.");
-        return;
+    function resetForm() {
+        setTicketNumber("");
+        setPaymentStatus("unpaid");
+        setTotalPrice("");
+        setDeposit(0);
+        setCustomerName("");
+        setCustomerSurname("");
+        setCustomerEmail("");
+        setCustomerPhone("");
+        setExcursion("");
+        setExcursionDate("");
+        setDepartureTime("");
+        setParticipants("1");
+        setLocation("");
+        setNotes("");
+        setFormError("");
     }
 
-    if (!Number.isFinite(paid) || paid < 0) {
-        setFormError("Please enter a valid deposit.");
-        return;
+    function handleSubmit(event) {
+        event.preventDefault();
+
+        const total = Number(totalPrice);
+        const paid = Number(deposit);
+
+        // Check payment amounts
+        if (!Number.isFinite(total) || total < 0) {
+            setFormError("Please enter a valid total price.");
+            return;
+        }
+
+        if (!Number.isFinite(paid) || paid < 0) {
+            setFormError("Please enter a valid deposit.");
+            return;
+        }
+
+        if (paid > total) {
+            setFormError("The deposit cannot be greater than the total price.");
+            return;
+        }
+
+        // Check payment status
+        if (paymentStatus === "paid" && paid !== total) {
+            setFormError("For a paid booking, the deposit must equal the total price.");
+            return;
+        }
+
+        if (paymentStatus === "partially-paid" && (paid <= 0 || paid >= total)) {
+            setFormError("A partially paid booking must have a deposit between €0 and the total price.");
+            return;
+        }
+
+        if (paymentStatus === "unpaid" && paid !== 0) {
+            setFormError("An unpaid booking must have a deposit of €0.");
+            return;
+        }
+
+        // If all checks pass, remove the old error
+        setFormError("");
+
+        const finalTicketNumber = selectedBooking
+            ? selectedBooking.ticketNumber
+            : ticketNumber.trim() === ""
+                ? `TNFT-${new Date().getFullYear()}-${getNextTicketNumber()}`
+                : `TNFT-${new Date().getFullYear()}-${ticketNumber.trim().padStart(4, "0")}`;
+
+        const booking = {
+            ticketNumber: finalTicketNumber,
+            paymentStatus,
+            totalPrice: total,
+            deposit: paid,
+            remainingPayment: total - paid,
+
+            customerName,
+            customerSurname,
+            customerEmail,
+            customerPhone,
+
+            excursion,
+            excursionDate,
+            departureTime,
+            participants: Number(participants),
+            location,
+            notes
+        };
+
+        const saved = saveBooking(booking);
+
+        if (!saved) {
+            setFormError("Could not save the booking. Please try again.");
+            return;
+        }
+
+        if (selectedBooking) {
+
+            const updated = updateBooking(booking);
+            if (!updated) {
+                setFormError("Could not update booking. Please try again.");
+                return;
+            }
+
+            onBookingUpdated(booking);
+            resetForm();
+
+        } else {
+
+            const bookings = getBookings();
+            const alreadyExists = bookings.some(
+                (existingBooking) =>
+                    existingBooking.ticketNumber === finalTicketNumber
+            );
+
+            if (alreadyExists) {
+                setFormError("This ticket number already exists.");
+                return;
+            }
+
+            const saved = saveBooking(booking);
+            if (!saved) {
+                setFormError("Could not save the booking. Please try again.");
+                return;
+            }
+
+            onBookingSaved(booking);
+            resetForm();
+        }
+
+        console.log("Booking created:", booking);
     }
-
-    if (paid > total) {
-        setFormError("The deposit cannot be greater than the total price.");
-        return;
-    }
-
-    // Check payment status
-    if (paymentStatus === "paid" && paid !== total) {
-        setFormError("For a paid booking, the deposit must equal the total price.");
-        return;
-    }
-
-    if (paymentStatus === "partially-paid" && (paid <= 0 || paid >= total)) {
-        setFormError("A partially paid booking must have a deposit between €0 and the total price.");
-        return;
-    }
-
-    if (paymentStatus === "unpaid" && paid !== 0) {
-        setFormError("An unpaid booking must have a deposit of €0.");
-        return;
-    }
-
-    // If all checks pass, remove the old error
-    setFormError("");
-
-    const finalTicketNumber = ticketNumber.trim() === ""
-    ? `TNFT-${new Date().getFullYear()}-${getNextTicketNumber()}`
-    : `TNFT-${new Date().getFullYear()}-${ticketNumber.trim().padStart(4, "0")}`;
-
-    const booking = {
-        ticketNumber: finalTicketNumber,
-        paymentStatus,
-        totalPrice: total,
-        deposit: paid,
-        remainingPayment: total - paid,
-
-        customerName,
-        customerSurname,
-        customerEmail,
-        customerPhone,
-
-        excursion,
-        excursionDate,
-        departureTime,
-        participants: Number(participants),
-        location,
-        notes
-    };
-    
-    const bookings = getBookings();
-    const AlreadyExists = bookings.some(
-        (booking)=> booking.ticketNumber === fullTicketNumber
-    );
-    if (AlreadyExists){
-        setFormError("Current ticket number is the same as previous")
-        return;
-    }
-
-    const saved = saveBooking(booking);
-
-    if(!saved){
-        setFormError("Could not save the booking. Please try again.");
-        return;
-    }
-
-    onBookingSaved(booking);
-
-    console.log("Booking created:", booking);
-}
 
     return (
         <form className="booking-form" onSubmit={handleSubmit}>
-                <h3>Excursion details</h3>
-                <div className="form-section">
-                    <h4>Ticket number</h4>
-                    <div className="form-grid">
-                        <div className="ticket-number">
-                            <label htmlFor="ticket-number">
+            <h3>
+                {selectedBooking ? "Edit booking" : "New booking"}
+            </h3>
+            <div className="form-section">
+                <h4>Ticket number</h4>
+                <div className="form-grid">
+                    <div className="ticket-number">
+                        <label htmlFor="ticket-number">
                             Ticket number :
-                            </label>
-                            <input
+                        </label>
+                        <input
                             type="number"
-                            id="ticket-number"  
+                            id="ticket-number"
                             min={1}
                             max={9999}
-                            step={1}                          
-                            value = {ticketNumber}
+                            step={1}
+                            value={ticketNumber}
                             onChange={(event) => setTicketNumber(event.target.value)}
-                            />
-                        </div>
+                            readOnly={Boolean(selectedBooking)}
+                        />
                     </div>
                 </div>
-                <div className="form-section">
-                    <h4>Payment</h4>
-                    <div className="form-grid">
-                            <div className="payment-status">
-                                <span>Payment status : </span>
-                                <select 
-                                id="payment-status" 
-                                value={paymentStatus}
-                                onChange={(event) => setPaymentStatus(event.target.value)}
-                                required
-                                >
-                                    <option value="paid">Paid</option>
-                                    <option value="partially-paid">Partially paid</option>
-                                    <option value="unpaid">Unpaid</option>
-                                </select>
-                            </div>
-                            <div className="form-group">
-                                <label htmlFor="total-price">
-                                    Total price : 
-                                </label>
-                                <input
-                                    type="number"
-                                    id="total-price"
-                                    placeholder="0"
-                                    step="0.01"
-                                    min="0"
-                                    value={totalPrice}
-                                    onChange={event => setTotalPrice(event.target.value)}
-                                    required
-                                />
-                                <span>€</span>
-                            </div>    
+            </div>
+            <div className="form-section">
+                <h4>Payment</h4>
+                <div className="form-grid">
+                    <div className="payment-status">
+                        <span>Payment status : </span>
+                        <select
+                            id="payment-status"
+                            value={paymentStatus}
+                            onChange={(event) => setPaymentStatus(event.target.value)}
+                            required
+                        >
+                            <option value="paid">Paid</option>
+                            <option value="partially-paid">Partially paid</option>
+                            <option value="unpaid">Unpaid</option>
+                        </select>
+                    </div>
+                    <div className="form-group">
+                        <label htmlFor="total-price">
+                            Total price :
+                        </label>
+                        <input
+                            type="number"
+                            id="total-price"
+                            placeholder="0"
+                            step="0.01"
+                            min="0"
+                            value={totalPrice}
+                            onChange={event => setTotalPrice(event.target.value)}
+                            required
+                        />
+                        <span>€</span>
+                    </div>
 
-                            <div className="form-group">
-                                <label htmlFor="deposit">
-                                    Deposit : 
-                                </label>
-                                <input
-                                    type="number"
-                                    id="deposit"
-                                    min="0"
-                                    step="0.01"
-                                    value={deposit}
-                                    onChange={event => setDeposit(event.target.value)}
-                                />
-                                <span>€</span>
-                            </div> 
+                    <div className="form-group">
+                        <label htmlFor="deposit">
+                            Deposit :
+                        </label>
+                        <input
+                            type="number"
+                            id="deposit"
+                            min="0"
+                            step="0.01"
+                            value={deposit}
+                            onChange={event => setDeposit(event.target.value)}
+                        />
+                        <span>€</span>
                     </div>
                 </div>
+            </div>
 
-                <div className="form-section">
-                    <h4>Customer</h4>
+            <div className="form-section">
+                <h4>Customer</h4>
 
-                    <div className="form-grid">
-                        <div className="form-group">
-                            <label htmlFor="customer-name">
+                <div className="form-grid">
+                    <div className="form-group">
+                        <label htmlFor="customer-name">
                             Customer name :
-                            </label>
-                            <input
+                        </label>
+                        <input
                             type="text"
-                            id="customer-name"                            
-                            value = {customerName}
+                            id="customer-name"
+                            value={customerName}
                             onChange={(event) => setCustomerName(event.target.value)}
                             required
-                            />
-                        </div>
+                        />
+                    </div>
 
-                        <div className="form-group">
-                            <label htmlFor="surname">
+                    <div className="form-group">
+                        <label htmlFor="surname">
                             Customer surname :
-                            </label>
-                            <input
+                        </label>
+                        <input
                             type="text"
                             id="surname"
-                            value = {customerSurname}
-                            onChange = {(event) => setCustomerSurname(event.target.value)}
+                            value={customerSurname}
+                            onChange={(event) => setCustomerSurname(event.target.value)}
                             required
-                            />
-                        </div>
-                        
-                        <div className="form-group">
-                            <label htmlFor="customer-email">
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label htmlFor="customer-email">
                             Customer email :
-                            </label>
-                            <input
+                        </label>
+                        <input
                             type="email"
                             id="customer-email"
                             placeholder="customer@example.com"
-                            value = {customerEmail}
+                            value={customerEmail}
                             onChange={(event) => setCustomerEmail(event.target.value)}
-                            />
-                        </div>  
+                        />
+                    </div>
 
-                        <div className="form-group">
-                            <label htmlFor="customer-phone">
+                    <div className="form-group">
+                        <label htmlFor="customer-phone">
                             Customer phone :
-                            </label>
-                            <input
+                        </label>
+                        <input
                             type="tel"
                             id="customer-phone"
                             placeholder="+1 234 567 890"
-                            value = {customerPhone}
+                            value={customerPhone}
                             onChange={(event) => setCustomerPhone(event.target.value)}
-                            />
-                        </div>  
+                        />
                     </div>
                 </div>
+            </div>
 
-                <div className="form-section">
-                    <h4>Activity</h4>     
-                    <div className="form-grid">
-                        
-                        <div className="form-group">
-                            <label htmlFor="excursion">
+            <div className="form-section">
+                <h4>Activity</h4>
+                <div className="form-grid">
+
+                    <div className="form-group">
+                        <label htmlFor="excursion">
                             Experience :
-                            </label>
-                            <>
+                        </label>
+                        <>
                             <input
-                            id="excursion" 
-                            list="excursion-options"
-                            value = {excursion}
-                            onChange = {(event) => setExcursion(event.target.value)}
-                            required
+                                id="excursion"
+                                list="excursion-options"
+                                value={excursion}
+                                onChange={(event) => setExcursion(event.target.value)}
+                                required
                             ></input>
                             <datalist id="excursion-options">
                                 <option value="accessible-diving-adventure-at-sea">Accessible Diving Adventure at Sea</option>
@@ -371,75 +389,75 @@ function handleSubmit(event) {
                                 <option value="yellow-submarine-coastal-adventure">Yellow Submarine Coastal Adventure</option>
                             </datalist>
 
-                            </>
-                        </div>
+                        </>
+                    </div>
 
-                        <div className="form-group">
-                            <label htmlFor="date">
+                    <div className="form-group">
+                        <label htmlFor="date">
                             Excursion date :
-                            </label>
-                            <input
+                        </label>
+                        <input
                             type="date"
                             id="date"
                             value={excursionDate}
                             onChange={event => setExcursionDate(event.target.value)}
-                            />
-                        </div>
+                        />
+                    </div>
 
-                        <div className="form-group">
-                            <label htmlFor="time">
+                    <div className="form-group">
+                        <label htmlFor="time">
                             Departure time :
-                            </label>
-                            <input
+                        </label>
+                        <input
                             type="time"
                             id="time"
                             value={departureTime}
                             onChange={event => setDepartureTime(event.target.value)}
-                            />
-                        </div>
+                        />
+                    </div>
 
 
-                        <div className="form-group">
-                            <label htmlFor="participants">
-                            Number of people : 
-                            </label>
-                            <input
+                    <div className="form-group">
+                        <label htmlFor="participants">
+                            Number of people :
+                        </label>
+                        <input
                             type="number"
                             id="participants"
                             min="1"
                             value={participants}
                             onChange={event => setParticipants(event.target.value)}
                             required
-                            />
-                        </div>
+                        />
+                    </div>
 
-                        <div className="form-group">
-                            <label htmlFor="location">
+                    <div className="form-group">
+                        <label htmlFor="location">
                             Location:
-                            </label>
-                            <input
+                        </label>
+                        <input
                             type="text"
                             id="location"
                             placeholder="Enter location"
                             value={location}
                             onChange={event => setLocation(event.target.value)}
-                            />
-                        </div>
+                        />
                     </div>
                 </div>
+            </div>
 
             <div className="form-section">
                 <h3>Additional information</h3>
-                    <label htmlFor="notes">
-                        Booking notes :
-                    </label>
-                    <textarea
-                        id="notes"
-                        placeholder=" Important information"
-                        rows="3"
-                        value={notes}
-                        onChange={event => setNotes(event.target.value)}
-                    />
+                <label htmlFor="notes">
+                    Booking notes :
+                </label>
+                <textarea
+                    id="notes"
+                    placeholder=" Important information"
+                    rows="3"
+                    value={notes}
+                    onChange={event => setNotes(event.target.value)}
+                />
             </div>
 
             {formError && (
@@ -448,19 +466,36 @@ function handleSubmit(event) {
                 </p>
             )}
             <div className="form-actions">
-                <button
-                type="button"
-                className="secondary-button"
-                onClick={resetForm}
-                >
-                    Clear form
-                </button>
+
+                {selectedBooking && (
+                    <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => {
+                            resetForm();
+                            onCancelEdit();
+                        }}
+                    >
+                        Cancel editing
+                    </button>
+                )}
+
+                {!selectedBooking && (
+                    <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={resetForm}
+                    >
+                        Clear form
+                    </button>
+                )}
 
                 <span className="spacer"></span>
-                
+
                 <button type="submit" className="primary-button">
-                Generate ticket
+                    {selectedBooking ? "Update booking" : "Generate ticket"}
                 </button>
+
             </div>
 
         </form>
