@@ -20,7 +20,6 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
     const [departureTime, setDepartureTime] = useState("");
     const [participants, setParticipants] = useState("1");
     const [location, setLocation] = useState("");
-
     const [notes, setNotes] = useState("");
 
     useEffect(() => {
@@ -96,8 +95,6 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
             setFormError("An unpaid booking must have a deposit of €0.");
             return;
         }
-
-        // If all checks pass, remove the old error
         setFormError("");
 
         const finalTicketNumber = selectedBooking
@@ -126,17 +123,8 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
             notes
         };
 
-        const saved = saveBooking(booking);
-
-        if (!saved) {
-            setFormError("Could not save the booking. Please try again.");
-            return;
-        }
-
-
-
         console.log("Booking created:", booking);
-    }
+    
 
     if (selectedBooking) {
         // UPDATE EXISTING BOOKING
@@ -173,6 +161,8 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
 
         onBookingSaved(booking);
         resetForm();
+
+    }
     }
 
     return (

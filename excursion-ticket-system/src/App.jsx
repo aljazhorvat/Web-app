@@ -22,6 +22,10 @@ function App() {
         ]);
     }
 
+    function handleEditBooking(booking) {
+        setSelectedBooking(booking);
+    }
+
     function handleBookingUpdated(updatedBooking) {
         setBookings(previousBookings =>
             previousBookings.map(booking =>
