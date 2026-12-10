@@ -26,7 +26,7 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
     useEffect(() => {
         if (!selectedBooking) return;
 
-        setTicketNumber(selectedBooking.ticketNumber.split("-").pop());        
+        setTicketNumber(selectedBooking.ticketNumber.split("-").pop());
         setCustomerName(selectedBooking.customerName);
         setCustomerSurname(selectedBooking.customerSurname);
         setCustomerEmail(selectedBooking.customerEmail);
@@ -133,41 +133,46 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
             return;
         }
 
-        if (selectedBooking) {
 
-            const updated = updateBooking(booking);
-            if (!updated) {
-                setFormError("Could not update booking. Please try again.");
-                return;
-            }
-
-            onBookingUpdated(booking);
-            resetForm();
-
-        } else {
-
-            const bookings = getBookings();
-            const alreadyExists = bookings.some(
-                (existingBooking) =>
-                    existingBooking.ticketNumber === finalTicketNumber
-            );
-
-            if (alreadyExists) {
-                setFormError("This ticket number already exists.");
-                return;
-            }
-
-            const saved = saveBooking(booking);
-            if (!saved) {
-                setFormError("Could not save the booking. Please try again.");
-                return;
-            }
-
-            onBookingSaved(booking);
-            resetForm();
-        }
 
         console.log("Booking created:", booking);
+    }
+
+    if (selectedBooking) {
+        // UPDATE EXISTING BOOKING
+        const updated = updateBooking(booking);
+
+        if (!updated) {
+            setFormError("Could not update booking. Please try again.");
+            return;
+        }
+
+        onBookingUpdated(booking);
+        resetForm();
+
+    } else {
+        // CREATE NEW BOOKING
+        const bookings = getBookings();
+
+        const alreadyExists = bookings.some(
+            existingBooking =>
+                existingBooking.ticketNumber === finalTicketNumber
+        );
+
+        if (alreadyExists) {
+            setFormError("This ticket number already exists.");
+            return;
+        }
+
+        const saved = saveBooking(booking);
+
+        if (!saved) {
+            setFormError("Could not save the booking. Please try again.");
+            return;
+        }
+
+        onBookingSaved(booking);
+        resetForm();
     }
 
     return (
