@@ -29,3 +29,20 @@ export function saveBooking(booking) {
     }
 }
 
+export function getNextTicketNumber() {
+    const bookings = getBookings();
+
+    const highestNumber = bookings.reduce((highest, booking) => {
+        const number = Number(
+            String(booking.ticketNumber).split("-").pop()
+        );
+
+        return number > highest ? number : highest;
+    }, 0);
+
+    return String(highestNumber + 1).padStart(4, "0");
+}
+        
+    
+
+

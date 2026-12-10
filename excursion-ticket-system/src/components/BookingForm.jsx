@@ -1,8 +1,8 @@
 import { useState } from "react";
 import {generatePDF} from "../utils/generatePDF";
-import { getBookings, saveBooking } from "../utils/storage";
+import { getBookings, saveBooking, getNextTicketNumber } from "../utils/storage";
 
-function BookingForm() {
+function BookingForm({onBookingSaved}) {
     const [formError, setFormError] = useState("");
     const [ticketNumber, setTicketNumber] = useState("");
     const fullTicketNumber =
@@ -11,7 +11,6 @@ function BookingForm() {
     const [paymentStatus, setPaymentStatus] = useState("unpaid");
     const [totalPrice, setTotalPrice] = useState("");
     const [deposit, setDeposit] = useState(0);
-    const remainingPayment = Number(totalPrice || 0) - Number(deposit || 0);
     // CUSTOMER
     const [customerName, setCustomerName] = useState("");
     const [customerSurname, setCustomerSurname] = useState("");
@@ -94,8 +93,12 @@ function handleSubmit(event) {
     // If all checks pass, remove the old error
     setFormError("");
 
+    const finalTicketNumber = ticketNumber.trim() === ""
+    ? `TNFT-${new Date().getFullYear()}-${getNextTicketNumber()}`
+    : `TNFT-${new Date().getFullYear()}-${ticketNumber.trim().padStart(4, "0")}`;
+
     const booking = {
-        fullTicketNumber,
+        ticketNumber: finalTicketNumber,
         paymentStatus,
         totalPrice: total,
         deposit: paid,
@@ -129,6 +132,8 @@ function handleSubmit(event) {
         setFormError("Could not save the booking. Please try again.");
         return;
     }
+
+    onBookingSaved(booking);
 
     console.log("Booking created:", booking);
 }
