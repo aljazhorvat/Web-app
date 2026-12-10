@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {generatePDF} from "../utils/generatePDF";
 import { getBookings, saveBooking, getNextTicketNumber } from "../utils/storage";
 
-function BookingForm({onBookingSaved}) {
+function BookingForm({onBookingSaved, selectedBooking}) {
     const [formError, setFormError] = useState("");
     const [ticketNumber, setTicketNumber] = useState("");
     const fullTicketNumber =
@@ -25,6 +25,23 @@ function BookingForm({onBookingSaved}) {
 
     const [notes, setNotes] = useState("");
 
+    useEffect(() => {
+    if (!selectedBooking) return;
+
+    setTicketNumber(String(selectedBooking.ticketNumber.split("-").pop()));
+    setCustomerName(selectedBooking.customerName);
+    setCustomerSurname(selectedBooking.customerSurname);
+    setCustomerEmail(selectedBooking.customerEmail);
+    setCustomerPhone(selectedBooking.customerPhone);
+    setExcursion(selectedBooking.excursion);
+    setExcursionDate(selectedBooking.excursionDate);
+    setDepartureTime(selectedBooking.departureTime);
+    setParticipants(String(selectedBooking.participants));
+    setLocation(selectedBooking.location);
+    setPaymentStatus(selectedBooking.paymentStatus);
+    setTotalPrice(String(selectedBooking.totalPrice));
+    setDeposit(String(selectedBooking.deposit));
+}, [selectedBooking]);
 
 function resetForm() {
     // Payment

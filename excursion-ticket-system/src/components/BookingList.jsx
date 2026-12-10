@@ -1,6 +1,6 @@
 import BookingCard from "./BookingCard";
 
-function BookingList({ bookings }) {
+function BookingList({ bookings, onEdit }) {
     if (bookings.length === 0) {
         return <p>No bookings available.</p>;
     }
@@ -10,9 +10,11 @@ function BookingList({ bookings }) {
                 <BookingCard
                     key={booking.ticketNumber}
                     booking={booking}
+                    onEdit={onEdit}
                 />
             ))}
         </div>
+
     );
 }
 
