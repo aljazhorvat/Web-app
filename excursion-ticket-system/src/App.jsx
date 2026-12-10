@@ -9,7 +9,7 @@ import "./App.css";
 import "./styles.css";
 
 function App() {
-
+  
     const [bookings, setBookings] = useState(
         () => getBookings()
     );
