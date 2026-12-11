@@ -145,6 +145,7 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
             return;
         }
 
+        generatePDF(booking);
         onBookingUpdated(booking);
         resetForm();
 
@@ -169,6 +170,7 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
             return;
         }
 
+        generatePDF(booking);
         onBookingSaved(booking);
         resetForm();
 
