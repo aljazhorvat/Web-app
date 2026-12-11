@@ -1,10 +1,17 @@
 import { useState, useEffect } from "react";
 import { generatePDF } from "../utils/generatePDF";
-import { getBookings, saveBooking, getNextTicketNumber, updateBooking } from "../utils/storage";
+import { 
+    getBookings, 
+    saveBooking, 
+    getNextTicketNumber, 
+    updateBooking,
+    deleteBooking
+} from "../utils/storage";
 
 function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedBooking }) {
     const [formError, setFormError] = useState("");
     const [ticketNumber, setTicketNumber] = useState("");
+    const [bookingStatus, setBookingStatus] = useState("pending");
     // PAYMENT
     const [paymentStatus, setPaymentStatus] = useState("unpaid");
     const [totalPrice, setTotalPrice] = useState("");
@@ -38,11 +45,14 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
         setPaymentStatus(String(selectedBooking.paymentStatus));
         setTotalPrice(String(selectedBooking.totalPrice));
         setDeposit(String(selectedBooking.deposit));
+        setNotes(selectedBooking.notes);
+        setBookingStatus(selectedBooking.bookingStatus);
     }, [selectedBooking]);
 
     function resetForm() {
         setTicketNumber("");
         setPaymentStatus("unpaid");
+        setBookingStatus("pending");
         setTotalPrice("");
         setDeposit(0);
         setCustomerName("");
@@ -164,6 +174,11 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
 
     }
     }
+    
+    function deletingForm(){
+        if(window.confirm("Are you sure?")) deleteBooking, resetForm;
+            return;
+    }
 
     return (
         <form className="booking-form" onSubmit={handleSubmit}>
@@ -187,6 +202,21 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
                             onChange={(event) => setTicketNumber(event.target.value)}
                             readOnly={Boolean(selectedBooking)}
                         />
+                    </div>
+                    <div className="booking-status">
+                        <span>Booking status : </span>
+                        <select
+                            id="booking-status"
+                            value={bookingStatus}
+                            onChange={(event) => setBookingStatus(event.target.value)}
+                            required
+                        >
+                            <option value="pending">Pending</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="cancelled">Cancelled</option>
+                            <option value="completed">Completed</option>
+                            <option value="rescheduled">Rescheduled</option>
+                        </select>
                     </div>
                 </div>
             </div>
@@ -460,12 +490,25 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
                     {formError}
                 </p>
             )}
-            <div className="form-actions">
+            <div className="form-actions">                
+                {selectedBooking && (
+                    <button
+                        type="button"
+                        className="delete-button"
+                        onClick={() => {
+                            deletingForm();
+                        }}
+                    >
+                        Delete Booking
+                    </button>
+                )}
+
+                <span className="spacer"></span>
 
                 {selectedBooking && (
                     <button
                         type="button"
-                        className="secondary-button"
+                        className="cancel-button"
                         onClick={() => {
                             resetForm();
                             onCancelEdit();
@@ -478,7 +521,7 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
                 {!selectedBooking && (
                     <button
                         type="button"
-                        className="secondary-button"
+                        className="clear-button"
                         onClick={resetForm}
                     >
                         Clear form
@@ -490,7 +533,6 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
                 <button type="submit" className="primary-button">
                     {selectedBooking ? "Update booking" : "Generate ticket"}
                 </button>
-
             </div>
 
         </form>

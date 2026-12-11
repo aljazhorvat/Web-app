@@ -1,10 +1,7 @@
 import { useState } from "react";
-
 import BookingForm from "./components/BookingForm";
 import BookingList from "./components/BookingList";
-
-import { getBookings } from "./utils/storage";
-
+import { getBookings, deleteBooking } from "./utils/storage";
 import "./App.css";
 import "./styles.css";
 
@@ -24,17 +21,6 @@ function App() {
 
     function handleEditBooking(booking) {
         setSelectedBooking(booking);
-    }
-
-    function handleBookingUpdated(updatedBooking) {
-        setBookings(previousBookings =>
-            previousBookings.map(booking =>
-                booking.ticketNumber === updatedBooking.ticketNumber
-                    ? updatedBooking
-                    : booking
-            )
-        );
-        setSelectedBooking(null);
     }
 
     function handleBookingUpdated(updatedBooking) {

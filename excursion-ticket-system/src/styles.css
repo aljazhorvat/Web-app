@@ -23,7 +23,6 @@ body{
 }
 
 .form-grid {  
-    
     align-items: start;
     border-radius: 7px;
     display:grid;
@@ -133,4 +132,20 @@ select{
     border: 1px solid #ddd;
     border-radius: 10px;
     background-color: white;
+}
+
+.delete-button{
+    background-color: #ff9f9f;
+}
+
+.cancel-button{
+    background-color: #ffff77;
+}
+
+.primary-button{
+    background-color: #bfff29;
+}
+
+.clear-button{
+    background-color: #ff9f9f;
 }

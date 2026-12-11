@@ -65,6 +65,21 @@ export function updateBooking(updatedBooking) {
         return false;
     }
 }        
-    
 
+export function deleteBooking(ticketNumber) {
+    const bookings = getBookings();
+    const updatedBookings = bookings.filter(
+        booking => booking.ticketNumber !== ticketNumber
+    );
 
+    try {
+        localStorage.setItem(
+            "bookings",
+            JSON.stringify(updatedBookings)
+        );
+        return true;
+    } catch (error) {
+        console.error("Could not delete booking:", error);
+        return false;
+    }
+}
