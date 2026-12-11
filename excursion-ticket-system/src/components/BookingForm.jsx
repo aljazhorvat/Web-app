@@ -175,9 +175,16 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
     }
     }
     
-    function deletingForm(){
-        if(window.confirm("Are you sure?")) deleteBooking, resetForm;
-            return;
+    function onBookingDeleted(){
+        if(window.confirm("Are you sure?")){
+            deleteBooking(selectedBooking.ticketNumber);
+            resetForm();
+        }else{
+            setFormError("Could not delete the booking. Please try again.");
+        }
+        
+        return;
+
     }
 
     return (
@@ -496,7 +503,7 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
                         type="button"
                         className="delete-button"
                         onClick={() => {
-                            deletingForm();
+                            onBookingDeleted();
                         }}
                     >
                         Delete Booking

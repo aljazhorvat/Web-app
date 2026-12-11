@@ -6,11 +6,10 @@ import "./App.css";
 import "./styles.css";
 
 function App() {
-  
-    const [bookings, setBookings] = useState(
-        () => getBookings()
-    );
+
+    const [bookings, setBookings] = useState( () => getBookings() );
     const [selectedBooking, setSelectedBooking] = useState(null);
+
 
     function handleBookingSaved(newBooking) {
         setBookings(previousBookings => [
@@ -29,6 +28,22 @@ function App() {
                 booking.ticketNumber === updatedBooking.ticketNumber
                     ? updatedBooking
                     : booking
+            )
+        );
+        setSelectedBooking(null);
+    }
+
+    function handleBookingDeleted(ticketNumber){
+        const success = deleteBookingDeleted(ticketNumber);
+
+        if(!success){
+            console.error("Could not delete booking");
+            return;
+        }
+
+        setBookings(currentBookings => 
+            currentBookings.filter(
+                booking => booking.ticketNumber !== ticketNumber
             )
         );
         setSelectedBooking(null);
