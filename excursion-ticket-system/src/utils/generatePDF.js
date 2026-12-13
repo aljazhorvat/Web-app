@@ -1,9 +1,65 @@
-
 import {
     PDFDocument,
     StandardFonts,
     rgb
 } from "pdf-lib";
+
+async function loadExcursionImage(pdfDoc, imageName) {
+    const imagePath = `/excursion-pictures/${encodeURIComponent(imageName)}`;
+
+    // First, check if the image is WEBP
+    let response = await fetch(`${imagePath}.webp`);
+
+    if (response.ok) {
+        // Convert WEBP into PNG because pdf-lib cannot embed WEBP directly
+        const imageBlob = await response.blob();
+        const bitmap = await createImageBitmap(imageBlob);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+
+        const context = canvas.getContext("2d");
+        context.drawImage(bitmap, 0, 0);
+
+        bitmap.close();
+
+        const pngBlob = await new Promise(resolve => {
+            canvas.toBlob(resolve, "image/png");
+        });
+
+        if (!pngBlob) {
+            throw new Error("Could not convert excursion image to PNG.");
+        }
+
+        const pngBytes = await pngBlob.arrayBuffer();
+
+        return await pdfDoc.embedPng(pngBytes);
+    }
+
+    // If WEBP wasn't found, check for PNG
+    response = await fetch(`${imagePath}.png`);
+
+    if (response.ok) {
+        const pngBytes = await response.arrayBuffer();
+        return await pdfDoc.embedPng(pngBytes);
+    }
+
+    throw new Error(`Could not find an image for: ${imageName}`);
+}
+
+
+function removeSpecialCharacters(text) {
+    return String(text ?? "")
+        .replace(/č/g, "c")
+        .replace(/Č/g, "C")
+        .replace(/š/g, "s")
+        .replace(/Š/g, "S")
+        .replace(/ž/g, "z")
+        .replace(/Ž/g, "Z");
+}
+
+
 
 export async function generatePDF(booking) {
     // 1. Load the original PDF template
@@ -40,7 +96,21 @@ export async function generatePDF(booking) {
         color: rgb(1, 1, 1)
     });
 
-    firstPage.drawText(booking.customerName, {
+    const excursionImage = await loadExcursionImage(
+        pdfDoc,
+        booking.excursionImageName
+    );
+
+    const imageDimensions = excursionImage.scaleToFit(230, 150);
+
+    firstPage.drawImage(excursionImage, {
+        x: 320,
+        y: 250,
+        width: imageDimensions.width,
+        height: imageDimensions.height
+    });
+
+    firstPage.drawText(removeSpecialCharacters(booking.customerName), {
         x: 390,
         y: 548,
         size: 14,
@@ -48,7 +118,7 @@ export async function generatePDF(booking) {
         color: rgb(0, 0, 0)
     });
 
-    firstPage.drawText(booking.customerSurname, {
+    firstPage.drawText(removeSpecialCharacters(booking.customerSurname), {
         x: 390,
         y: 526,
         size: 14,
@@ -104,7 +174,7 @@ export async function generatePDF(booking) {
         color: rgb(0, 0, 0)
     });
 
-    firstPage.drawText(booking.excursion, {
+    firstPage.drawText(booking.excursionImageName, {
         x: 200,
         y: 417,
         size: 13,
@@ -128,7 +198,7 @@ export async function generatePDF(booking) {
         color: rgb(0, 0, 0)
     });
 
-    firstPage.drawText(booking.location, {
+    firstPage.drawText(removeSpecialCharacters(booking.location), {
         x: 200,
         y: 288,
         size: 13,
@@ -144,7 +214,7 @@ export async function generatePDF(booking) {
         color: rgb(0, 0, 0)
     });
 
-    firstPage.drawText(booking.notes, {
+    firstPage.drawText(removeSpecialCharacters(booking.notes), {
         x: 200,
         y: 208,
         size: 14,

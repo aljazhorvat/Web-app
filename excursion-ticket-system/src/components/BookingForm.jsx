@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import { generatePDF } from "../utils/generatePDF";
-import { 
-    getBookings, 
-    saveBooking, 
-    getNextTicketNumber, 
+import {
+    getBookings,
+    saveBooking,
+    getNextTicketNumber,
     updateBooking,
     deleteBooking
 } from "../utils/storage";
@@ -113,6 +113,12 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
                 ? `TNFT-${new Date().getFullYear()}-${getNextTicketNumber()}`
                 : `TNFT-${new Date().getFullYear()}-${ticketNumber.trim().padStart(4, "0")}`;
 
+        const selectedExcursion = document.querySelector(
+            `#excursion-options option[value="${excursion}"]`
+        );
+
+        const excursionImageName = selectedExcursion?.textContent.trim();
+
         const booking = {
             ticketNumber: finalTicketNumber,
             paymentStatus,
@@ -126,6 +132,7 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
             customerPhone,
 
             excursion,
+            excursionImageName,
             excursionDate,
             departureTime,
             participants: Number(participants),
@@ -134,57 +141,57 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
         };
 
         console.log("Booking created:", booking);
-    
 
-    if (selectedBooking) {
-        // UPDATE EXISTING BOOKING
-        const updated = updateBooking(booking);
 
-        if (!updated) {
-            setFormError("Could not update booking. Please try again.");
-            return;
+        if (selectedBooking) {
+            // UPDATE EXISTING BOOKING
+            const updated = updateBooking(booking);
+
+            if (!updated) {
+                setFormError("Could not update booking. Please try again.");
+                return;
+            }
+
+            generatePDF(booking);
+            onBookingUpdated(booking);
+            resetForm();
+
+        } else {
+            // CREATE NEW BOOKING
+            const bookings = getBookings();
+
+            const alreadyExists = bookings.some(
+                existingBooking =>
+                    existingBooking.ticketNumber === finalTicketNumber
+            );
+
+            if (alreadyExists) {
+                setFormError("This ticket number already exists.");
+                return;
+            }
+
+            const saved = saveBooking(booking);
+
+            if (!saved) {
+                setFormError("Could not save the booking. Please try again.");
+                return;
+            }
+
+            generatePDF(booking);
+            onBookingSaved(booking);
+            resetForm();
+
         }
-
-        generatePDF(booking);
-        onBookingUpdated(booking);
-        resetForm();
-
-    } else {
-        // CREATE NEW BOOKING
-        const bookings = getBookings();
-
-        const alreadyExists = bookings.some(
-            existingBooking =>
-                existingBooking.ticketNumber === finalTicketNumber
-        );
-
-        if (alreadyExists) {
-            setFormError("This ticket number already exists.");
-            return;
-        }
-
-        const saved = saveBooking(booking);
-
-        if (!saved) {
-            setFormError("Could not save the booking. Please try again.");
-            return;
-        }
-
-        generatePDF(booking);
-        onBookingSaved(booking);
-        resetForm();
-
     }
-    }
-    
-    function onBookingDeleted(){
-        if(window.confirm("Are you sure?")){
+
+    function onBookingDeleted() {
+        if (window.confirm("Are you sure?")) {
             deleteBooking(selectedBooking.ticketNumber);
             resetForm();
-        }else{
+        } else {
             setFormError("Could not delete the booking. Please try again.");
         }
-        
+
         return;
 
     }
@@ -499,7 +506,7 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
                     {formError}
                 </p>
             )}
-            <div className="form-actions">                
+            <div className="form-actions">
                 {selectedBooking && (
                     <button
                         type="button"
