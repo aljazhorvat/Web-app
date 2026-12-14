@@ -68,7 +68,17 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
         setFormError("");
     }
 
-    function handleSubmit(event) {
+    async function downloadTicket(booking) {
+        try {
+            await generatePDF(booking);
+            return true;
+        } catch (error) {
+            console.error("PDF generation failed:", error);
+            return false;
+        }
+    }
+
+    async function handleSubmit(event) {
         event.preventDefault();
 
         const total = Number(totalPrice);
@@ -152,9 +162,16 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
                 return;
             }
 
-            generatePDF(booking);
+            const pdfGenerated = await downloadTicket(booking);
+
             onBookingUpdated(booking);
             resetForm();
+
+            if (!pdfGenerated) {
+                setFormError(
+                    "Booking updated, but PDF generation failed. Please try again."
+                );
+            }
 
         } else {
             // CREATE NEW BOOKING
@@ -177,9 +194,16 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
                 return;
             }
 
-            generatePDF(booking);
+            const pdfGenerated = await downloadTicket(booking);
+
             onBookingSaved(booking);
             resetForm();
+
+            if (!pdfGenerated) {
+                setFormError(
+                    "Booking saved, but PDF generation failed. Please try again."
+                );
+            }
 
         }
     }

@@ -34,7 +34,7 @@ function App() {
     }
 
     function handleBookingDeleted(ticketNumber){
-        const success = deleteBookingDeleted(ticketNumber);
+        const success = deleteBooking(ticketNumber);
 
         if(!success){
             console.error("Could not delete booking");
