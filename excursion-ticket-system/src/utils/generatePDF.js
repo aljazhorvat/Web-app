@@ -7,45 +7,47 @@ import {
 async function loadExcursionImage(pdfDoc, imageName) {
     const imagePath = `/excursion-pictures/${encodeURIComponent(imageName)}`;
 
-    // First, check if the image is WEBP
+    // First, try to load the WEBP image
     let response = await fetch(`${imagePath}.webp`);
 
-    if (response.ok) {
-        // Convert WEBP into PNG because pdf-lib cannot embed WEBP directly
-        const imageBlob = await response.blob();
-        const bitmap = await createImageBitmap(imageBlob);
+    if (response.ok && response.headers.get("content-type")?.startsWith("image/")) {
+        try {
+            const imageBlob = await response.blob();
+            const bitmap = await createImageBitmap(imageBlob);
 
-        const canvas = document.createElement("canvas");
-        canvas.width = bitmap.width;
-        canvas.height = bitmap.height;
+            const canvas = document.createElement("canvas");
+            canvas.width = bitmap.width;
+            canvas.height = bitmap.height;
 
-        const context = canvas.getContext("2d");
-        context.drawImage(bitmap, 0, 0);
+            const context = canvas.getContext("2d");
+            context.drawImage(bitmap, 0, 0);
+            bitmap.close();
 
-        bitmap.close();
+            const pngBlob = await new Promise(resolve => {
+                canvas.toBlob(resolve, "image/png");
+            });
 
-        const pngBlob = await new Promise(resolve => {
-            canvas.toBlob(resolve, "image/png");
-        });
+            if (!pngBlob) {
+                throw new Error("Could not convert WEBP image to PNG.");
+            }
 
-        if (!pngBlob) {
-            throw new Error("Could not convert excursion image to PNG.");
+            const pngBytes = await pngBlob.arrayBuffer();
+            return await pdfDoc.embedPng(pngBytes);
+
+        } catch (error) {
+            console.warn("WEBP image could not be processed. Trying PNG instead.", error);
         }
-
-        const pngBytes = await pngBlob.arrayBuffer();
-
-        return await pdfDoc.embedPng(pngBytes);
     }
 
-    // If WEBP wasn't found, check for PNG
+    // If WEBP is missing or cannot be decoded, try PNG
     response = await fetch(`${imagePath}.png`);
 
-    if (response.ok) {
+    if (response.ok && response.headers.get("content-type")?.startsWith("image/")) {
         const pngBytes = await response.arrayBuffer();
         return await pdfDoc.embedPng(pngBytes);
     }
 
-    throw new Error(`Could not find an image for: ${imageName}`);
+    throw new Error(`Could not load a valid WEBP or PNG image for: ${imageName}`);
 }
 
 
@@ -88,6 +90,13 @@ export async function generatePDF(booking) {
         StandardFonts.HelveticaBold
     );
 
+    let fontSize = 13;
+
+    if (booking.location.length > 35) {
+        fontSize = 12; // Smaller size for long text
+    }
+    
+
     firstPage.drawRectangle({
         x: 350,
         y: 250,
@@ -105,7 +114,7 @@ export async function generatePDF(booking) {
 
     firstPage.drawImage(excursionImage, {
         x: 320,
-        y: 250,
+        y: 100,
         width: imageDimensions.width,
         height: imageDimensions.height
     });
@@ -201,7 +210,7 @@ export async function generatePDF(booking) {
     firstPage.drawText(removeSpecialCharacters(booking.location), {
         x: 200,
         y: 288,
-        size: 13,
+        size: fontSize,
         font: font,
         color: rgb(0, 0, 0)
     });
@@ -215,11 +224,13 @@ export async function generatePDF(booking) {
     });
 
     firstPage.drawText(removeSpecialCharacters(booking.notes), {
-        x: 200,
-        y: 208,
+        x: 60,
+        y: 180,
         size: 14,
         font: font,
-        color: rgb(0, 0, 0)
+        color: rgb(0, 0, 0),
+        maxWidth: 250,
+        lineHeight:16,
     });
 
     // 1. Save the PDF
