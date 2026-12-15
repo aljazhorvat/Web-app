@@ -8,7 +8,7 @@ import {
     deleteBooking
 } from "../utils/storage";
 
-function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedBooking }) {
+function BookingForm({ onBookingSaved, onBookingUpdated, onBookingDeleted: onBookingDeletedFromParent, onCancelEdit, selectedBooking }) {
     const [formError, setFormError] = useState("");
     const [ticketNumber, setTicketNumber] = useState("");
     const [bookingStatus, setBookingStatus] = useState("pending");
@@ -46,7 +46,7 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
         setTotalPrice(String(selectedBooking.totalPrice));
         setDeposit(String(selectedBooking.deposit));
         setNotes(selectedBooking.notes);
-        setBookingStatus(selectedBooking.bookingStatus);
+        setBookingStatus(selectedBooking.bookingStatus || "pending");
     }, [selectedBooking]);
 
     function resetForm() {
@@ -129,8 +129,28 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
 
         const excursionImageName = selectedExcursion?.textContent.trim();
 
+        const dateWasChanged = Boolean(
+            selectedBooking && selectedBooking.excursionDate !== excursionDate
+        );
+        const nextBookingStatus = dateWasChanged && bookingStatus !== "cancelled"
+            ? "rescheduled"
+            : bookingStatus;
+
         const booking = {
             ticketNumber: finalTicketNumber,
+            bookingStatus: nextBookingStatus,
+            originalExcursionDate: selectedBooking?.originalExcursionDate ||
+                (dateWasChanged ? selectedBooking.excursionDate : ""),
+            rescheduleHistory: dateWasChanged
+                ? [
+                    ...(selectedBooking?.rescheduleHistory || []),
+                    {
+                        from: selectedBooking.excursionDate,
+                        to: excursionDate,
+                        changedAt: new Date().toISOString()
+                    }
+                ]
+                : (selectedBooking?.rescheduleHistory || []),
             paymentStatus,
             totalPrice: total,
             deposit: paid,
@@ -210,7 +230,12 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
 
     function onBookingDeleted() {
         if (window.confirm("Are you sure?")) {
-            deleteBooking(selectedBooking.ticketNumber);
+            const deleted = deleteBooking(selectedBooking.ticketNumber);
+            if (!deleted) {
+                setFormError("Could not delete the booking. Please try again.");
+                return;
+            }
+            onBookingDeletedFromParent?.(selectedBooking.ticketNumber);
             resetForm();
         } else {
             setFormError("Could not delete the booking. Please try again.");
