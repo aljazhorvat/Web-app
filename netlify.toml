@@ -1,0 +1,13 @@
+# The deployable app lives in the excursion-ticket-system/ subfolder
+# (Vite + React, installed with npm via its package-lock.json).
+[build]
+  base = "excursion-ticket-system"
+  # Install from the app's lockfile first so the Vite CLI is always available,
+  # even when the build runs without a separate dependency-install step.
+  command = "npm ci && npm run build"
+  # Relative to the base directory; Vite writes its output to dist/
+  publish = "dist"
+
+[build.environment]
+  # Vite 8 requires Node ^20.19.0 || >=22.12.0
+  NODE_VERSION = "22"
