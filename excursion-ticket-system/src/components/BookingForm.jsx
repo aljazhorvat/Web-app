@@ -8,7 +8,7 @@ import {
     deleteBooking
 } from "../utils/storage";
 
-function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedBooking }) {
+function BookingForm({ onBookingSaved, onBookingUpdated, onBookingDeleted: onBookingDeletedFromParent, onCancelEdit, selectedBooking }) {
     const [formError, setFormError] = useState("");
     const [ticketNumber, setTicketNumber] = useState("");
     const [bookingStatus, setBookingStatus] = useState("pending");
@@ -46,7 +46,7 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onCancelEdit, selectedB
         setTotalPrice(String(selectedBooking.totalPrice));
         setDeposit(String(selectedBooking.deposit));
         setNotes(selectedBooking.notes);
-        setBookingStatus(selectedBooking.bookingStatus);
+        setBookingStatus(selectedBooking.bookingStatus || "pending");
     }, [selectedBooking]);
 
     function resetForm() {
