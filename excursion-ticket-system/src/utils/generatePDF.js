@@ -4,8 +4,9 @@ import {
     rgb
 } from "pdf-lib";
 
+
 async function loadExcursionImage(pdfDoc, imageName) {
-    const imagePath = `/excursion-pictures/${encodeURIComponent(imageName)}`;
+    const imagePath = `${import.meta.env.BASE_URL}excursion-picures/${imageName}`;
 
     // First, try to load the WEBP image
     let response = await fetch(`${imagePath}.webp`);
@@ -51,6 +52,7 @@ async function loadExcursionImage(pdfDoc, imageName) {
 }
 
 
+
 function removeSpecialCharacters(text) {
     return String(text ?? "")
         .replace(/č/g, "c")
@@ -66,7 +68,7 @@ function removeSpecialCharacters(text) {
 export async function generatePDF(booking) {
     // 1. Load the original PDF template
     const response = await fetch(
-        "/templates/ticket-template.pdf"
+        `${import.meta.env.BASE_URL}templates/ticket-template.pdf`
     );
     if (!response.ok) {
         throw new Error("Could not load PDF template");
@@ -84,7 +86,6 @@ export async function generatePDF(booking) {
     // 5. Select the first page
     const firstPage = pages[0];
 
-    const { width, height } = firstPage.getSize();
 
     const font = await pdfDoc.embedFont(
         StandardFonts.HelveticaBold
@@ -95,7 +96,7 @@ export async function generatePDF(booking) {
     if (booking.location.length > 35) {
         fontSize = 12; // Smaller size for long text
     }
-    
+
 
     firstPage.drawRectangle({
         x: 350,
@@ -230,7 +231,7 @@ export async function generatePDF(booking) {
         font: font,
         color: rgb(0, 0, 0),
         maxWidth: 250,
-        lineHeight:16,
+        lineHeight: 16,
     });
 
     // 1. Save the PDF
