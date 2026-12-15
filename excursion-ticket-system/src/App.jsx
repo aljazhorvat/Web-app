@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import BookingForm from "./components/BookingForm";
 import BookingList from "./components/BookingList";
-import { getBookings, deleteBooking, refreshBookingStatuses } from "./utils/storage";
+import { getBookings, refreshBookingStatuses } from "./utils/storage";
 import "./App.css";
 import "./styles.css";
 
@@ -36,11 +36,7 @@ function App() {
     }
 
     function handleBookingDeleted(ticketNumber) {
-        const success = deleteBooking(ticketNumber);
-        if (!success) {
-            window.alert("Could not delete the booking. Please try again.");
-            return;
-        }
+        // BookingForm has already removed it from localStorage.
         setBookings(previous => previous.filter(item => item.ticketNumber !== ticketNumber));
         setSelectedBooking(null);
     }
