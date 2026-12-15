@@ -129,8 +129,28 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onBookingDeleted: onBoo
 
         const excursionImageName = selectedExcursion?.textContent.trim();
 
+        const dateWasChanged = Boolean(
+            selectedBooking && selectedBooking.excursionDate !== excursionDate
+        );
+        const nextBookingStatus = dateWasChanged && bookingStatus !== "cancelled"
+            ? "rescheduled"
+            : bookingStatus;
+
         const booking = {
             ticketNumber: finalTicketNumber,
+            bookingStatus: nextBookingStatus,
+            originalExcursionDate: selectedBooking?.originalExcursionDate ||
+                (dateWasChanged ? selectedBooking.excursionDate : ""),
+            rescheduleHistory: dateWasChanged
+                ? [
+                    ...(selectedBooking?.rescheduleHistory || []),
+                    {
+                        from: selectedBooking.excursionDate,
+                        to: excursionDate,
+                        changedAt: new Date().toISOString()
+                    }
+                ]
+                : (selectedBooking?.rescheduleHistory || []),
             paymentStatus,
             totalPrice: total,
             deposit: paid,
@@ -210,7 +230,12 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onBookingDeleted: onBoo
 
     function onBookingDeleted() {
         if (window.confirm("Are you sure?")) {
-            deleteBooking(selectedBooking.ticketNumber);
+            const deleted = deleteBooking(selectedBooking.ticketNumber);
+            if (!deleted) {
+                setFormError("Could not delete the booking. Please try again.");
+                return;
+            }
+            onBookingDeletedFromParent?.(selectedBooking.ticketNumber);
             resetForm();
         } else {
             setFormError("Could not delete the booking. Please try again.");
