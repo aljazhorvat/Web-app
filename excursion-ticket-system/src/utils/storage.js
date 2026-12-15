@@ -48,8 +48,17 @@ export function deleteBooking(ticketNumber) {
     return writeBookings(getBookings().filter(item => item.ticketNumber !== ticketNumber));
 }
 
+// Use the browser's local calendar date to match the date input.
+function getLocalToday() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
+
 // Dates from input[type="date"] are YYYY-MM-DD, so string comparison is safe.
-export function getEffectiveBookingStatus(booking, today = new Date().toISOString().slice(0, 10)) {
+export function getEffectiveBookingStatus(booking, today = getLocalToday()) {
     const status = booking.bookingStatus || "pending";
 
     // A cancelled booking must never become completed automatically.
