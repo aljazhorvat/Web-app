@@ -6,7 +6,7 @@ import {
 
 
 async function loadExcursionImage(pdfDoc, imageName) {
-    const imagePath = `${import.meta.env.BASE_URL}excursion-picures/${imageName}`;
+    const imagePath = `${import.meta.env.BASE_URL}excursion-pictures/${imageName}`;
 
     // First, try to load the WEBP image
     let response = await fetch(`${imagePath}.webp`);
