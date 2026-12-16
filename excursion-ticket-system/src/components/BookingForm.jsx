@@ -69,6 +69,10 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onBookingDeleted: onBoo
     }
 
     async function downloadTicket(booking) {
+        if (booking.bookingStatus === "cancelled") {
+            return true;
+        }
+
         try {
             await generatePDF(booking);
             return true;
