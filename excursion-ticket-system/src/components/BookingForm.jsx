@@ -39,7 +39,7 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onBookingDeleted: onBoo
         setCustomerEmail(selectedBooking.customerEmail);
         setCustomerPhone(selectedBooking.customerPhone);
         setExcursion(selectedBooking.excursion);
-        setExcursionPicture(selectedBooking.excursion);
+        setExcursionPicture(selectedBooking.excursionPicture || "");
         setExcursionDate(selectedBooking.excursionDate);
         setDepartureTime(selectedBooking.departureTime);
         setParticipants(String(selectedBooking.participants));
