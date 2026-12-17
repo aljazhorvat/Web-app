@@ -23,6 +23,7 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onBookingDeleted: onBoo
     const [customerPhone, setCustomerPhone] = useState("");
     // EXCURSION DETAILS
     const [excursion, setExcursion] = useState("");
+    const [excursionPicture, setExcursionPicture] = useState("");
     const [excursionDate, setExcursionDate] = useState("");
     const [departureTime, setDepartureTime] = useState("");
     const [participants, setParticipants] = useState("1");
@@ -38,6 +39,7 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onBookingDeleted: onBoo
         setCustomerEmail(selectedBooking.customerEmail);
         setCustomerPhone(selectedBooking.customerPhone);
         setExcursion(selectedBooking.excursion);
+        setExcursionPicture(selectedBooking.excursion);
         setExcursionDate(selectedBooking.excursionDate);
         setDepartureTime(selectedBooking.departureTime);
         setParticipants(String(selectedBooking.participants));
@@ -60,6 +62,7 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onBookingDeleted: onBoo
         setCustomerEmail("");
         setCustomerPhone("");
         setExcursion("");
+        setExcursionPicture("");
         setExcursionDate("");
         setDepartureTime("");
         setParticipants("1");
@@ -128,7 +131,7 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onBookingDeleted: onBoo
                 : `TNFT-${new Date().getFullYear()}-${ticketNumber.trim().padStart(4, "0")}`;
 
         const selectedExcursion = document.querySelector(
-            `#excursion-options option[value="${excursion}"]`
+            `#excursion-options option[value="${excursionPicture}"]`
         );
 
         const excursionImageName = selectedExcursion?.textContent.trim();
@@ -400,17 +403,28 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onBookingDeleted: onBoo
             <div className="form-section">
                 <h4>Activity</h4>
                 <div className="form-grid">
-
                     <div className="form-group">
                         <label htmlFor="excursion">
-                            Experience :
+                            Excursion :
+                        </label>
+                        <input
+                            id="excursion"
+                            value={excursion}
+                            onChange={(event) => setExcursion(event.target.value)}
+                            required
+                        ></input>
+                    </div>
+
+                    <div className="form-group">
+                        <label htmlFor="excursion-picture">
+                            Experience picture :
                         </label>
                         <>
                             <input
-                                id="excursion"
+                                id="excursion-picture"
                                 list="excursion-options"
-                                value={excursion}
-                                onChange={(event) => setExcursion(event.target.value)}
+                                value={excursionPicture}
+                                onChange={(event) => setExcursionPicture(event.target.value)}
                                 required
                             ></input>
                             <datalist id="excursion-options">
@@ -482,7 +496,6 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onBookingDeleted: onBoo
                                 <option value="yacht-and-dolphins-off-the-volcanic-coast">Yacht and Dolphins off the Volcanic Coast</option>
                                 <option value="yellow-submarine-coastal-adventure">Yellow Submarine Coastal Adventure</option>
                             </datalist>
-
                         </>
                     </div>
 

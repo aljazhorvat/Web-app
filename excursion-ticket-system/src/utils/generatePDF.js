@@ -184,7 +184,7 @@ export async function generatePDF(booking) {
         color: rgb(0, 0, 0)
     });
 
-    firstPage.drawText(booking.excursionImageName, {
+    firstPage.drawText(booking.excursion, {
         x: 200,
         y: 417,
         size: 13,
