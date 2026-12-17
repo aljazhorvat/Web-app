@@ -170,6 +170,7 @@ function BookingForm({ onBookingSaved, onBookingUpdated, onBookingDeleted: onBoo
 
             excursion,
             excursionImageName,
+            excursionPicture,
             excursionDate,
             departureTime,
             participants: Number(participants),
